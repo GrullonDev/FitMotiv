@@ -1,3 +1,7 @@
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
+# gen-l10n still emits the legacy flutter_localizations delegates (deprecated
+# in Flutter 3.50 in favour of material_ui/cupertino_ui). The app does not use
+# that list (see lib/core/app/app.dart), so silence the generated-code info.
+header: "// ignore_for_file: deprecated_member_use"

@@ -42,9 +42,12 @@ dev_dependencies:
 
 flutter:
 
+  # android/ (productFlavors) and ios/ (dev/prod schemes) only define flavored
+  # configurations; default to dev so `flutter run/build` needs no --flavor.
+  default-flavor: dev
+
   generate: true
   uses-material-design: true
 
-  assets:
-    - .env.dev
-    - .env.prod
+  # No .env assets: configuration comes from --dart-define (see
+  # lib/core/config/app_config.dart and .env.example).

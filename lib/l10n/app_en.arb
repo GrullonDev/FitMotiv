@@ -1,3 +1,206 @@
 {
-  "@@locale": "en"
+  "@@locale": "en",
+  "appTitle": "FitMotiv",
+  "appTagline": "Your Fitness Journey",
+  "devEnvironment": "DEV environment",
+  "loading": "Loading...",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "save": "Save",
+  "add": "Add",
+  "errorNetwork": "Could not reach the server. Check your connection and try again.",
+  "errorTimeout": "The server took too long to respond. Please try again.",
+  "errorServer": "The server had a problem. Please try again later.",
+  "errorUnauthorized": "Your session has expired. Please sign in again.",
+  "errorInvalidCredentials": "Invalid email or password.",
+  "errorNotConfigured": "The app is not configured: API_URL is missing in this build.",
+  "errorRateLimited": "Too many requests. Please wait a moment and try again.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "sessionCheckFailed": "We couldn't verify your session.",
+  "signInAgain": "Sign in again",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "email": "Email",
+  "password": "Password",
+  "confirmPassword": "Confirm Password",
+  "fullName": "Full Name",
+  "usernameOptional": "Username (optional)",
+  "username": "Username",
+  "noAccount": "Don't have an account?",
+  "haveAccount": "Already have an account?",
+  "welcomeBack": "Welcome back",
+  "loginSubtitle": "Sign in to continue your training.",
+  "createYourAccount": "Create Your Account",
+  "joinFitMotivSubtitle": "Join FitMotiv and start your fitness journey today",
+  "fieldRequired": "This field is required",
+  "invalidEmail": "Enter a valid email address",
+  "passwordRules": "At least 8 characters, including an uppercase letter, a lowercase letter and a number.",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "accountCreatedMessage": "Account created. You can sign in now.",
+  "logout": "Log out",
+  "logoutConfirm": "Do you want to log out?",
+  "home": "Home",
+  "routines": "Routines",
+  "progress": "Progress",
+  "profile": "Profile",
+  "greeting": "Hello, {name}!",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteOfflineFallback": "Offline quote (server unavailable)",
+  "quoteOfTheDay": "Quote of the Day",
+  "workoutOfTheDay": "Workout of the Day",
+  "noWorkoutOfDay": "No workout of the day yet",
+  "yourProgress": "Your progress",
+  "latestWeight": "Latest weight",
+  "workoutsCompleted": "Workouts",
+  "activeGoals": "Active goals",
+  "viewWorkout": "View workout",
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterTracker": "Water Tracker",
+  "waterCount": "{count} of {target} glasses",
+  "@waterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "waterReached": "Goal reached! Stay hydrated.",
+  "addGlass": "Add a glass",
+  "removeGlass": "Remove a glass",
+  "all": "All",
+  "noRoutinesYet": "No routines yet",
+  "noWorkoutsInCategory": "No workouts in this category",
+  "exercisesCount": "{count} exercises",
+  "@exercisesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startWorkout": "Start Workout",
+  "noExercises": "This workout has no exercises yet.",
+  "repsCount": "{count} reps",
+  "@repsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "secondsCount": "{count} s",
+  "@secondsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rest": "REST",
+  "nextExercise": "Next: {name}",
+  "@nextExercise": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pause": "Pause",
+  "resume": "Resume",
+  "done": "Done",
+  "skipRest": "Skip rest",
+  "previous": "Previous",
+  "quitWorkout": "Quit Workout?",
+  "quitWorkoutConfirm": "Your progress for this session will be lost.",
+  "quit": "Quit",
+  "workoutCompletedMsg": "Workout completed successfully!",
+  "savingSession": "Saving session...",
+  "sessionSaved": "Session saved to your progress.",
+  "sessionSaveFailed": "The session could not be saved.",
+  "estimatedCalories": "~{count} kcal (estimated)",
+  "@estimatedCalories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finish": "Finish",
+  "weight": "Weight",
+  "goals": "Goals",
+  "sessions": "Sessions",
+  "registerWeight": "Register Weight",
+  "weightHint": "e.g. 160.5",
+  "notesOptional": "Notes (optional)",
+  "invalidPositiveNumber": "Enter a number greater than 0",
+  "noWeightRecords": "No weight records",
+  "startMonitoringWeight": "Start monitoring your weight to see progress.",
+  "weightUnit": "lbs",
+  "weightWithUnit": "{weight} lbs",
+  "@weightWithUnit": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "weightChangeLabel": "{change} lbs since previous entry",
+  "@weightChangeLabel": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "newGoal": "New Goal",
+  "goalTitle": "Title",
+  "descriptionOptional": "Description (optional)",
+  "targetValue": "Target value",
+  "unit": "Unit",
+  "noGoals": "No goals",
+  "setGoalsToMeasureProgress": "Set goals to measure your progress.",
+  "goalProgress": "{current} / {target} {unit}",
+  "@goalProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "noSessionsYet": "No sessions yet",
+  "completeWorkoutToSeeHistory": "Complete a workout to see your history.",
+  "sessionSummary": "{minutes} min · {calories} kcal",
+  "@sessionSummary": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "savedSuccessfully": "Saved"
 }
