@@ -1,4 +1,7 @@
+import 'package:postgres/postgres.dart';
+
 import '../../../core/database/database.dart';
+import '../../../core/utils/api_exception.dart';
 
 class UsersRepository {
   UsersRepository(this._db);
@@ -37,7 +40,9 @@ class UsersRepository {
     };
   }
 
-  static const _allowedFields = {
+  /// Columns that `PATCH /users/me` may update. Values must already be
+  /// validated/typed by the route (see routes/api/v1/users/me.dart).
+  static const allowedFields = {
     'full_name',
     'username',
     'bio',
@@ -56,7 +61,8 @@ class UsersRepository {
     final updates = <String>[];
     final parameters = <String, dynamic>{'user_id': userId};
 
-    for (final field in _allowedFields) {
+    // Column names come from the fixed allow-list, never from user input.
+    for (final field in allowedFields) {
       if (data.containsKey(field) && data[field] != null) {
         updates.add('$field = @$field');
         parameters[field] = data[field];
@@ -67,20 +73,28 @@ class UsersRepository {
 
     updates.add('updated_at = now()');
 
-    if (data.containsKey('username') && data['username'] != null) {
+    final username = data['username'];
+    if (username != null) {
       final existing = await _db.query(
-        'SELECT user_id FROM profiles WHERE username = @username AND user_id != @user_id',
-        parameters: {'username': data['username'], 'user_id': userId},
+        'SELECT 1 FROM profiles WHERE username = @username AND user_id != @user_id',
+        parameters: {'username': username, 'user_id': userId},
       );
       if (existing.isNotEmpty) {
-        throw Exception('Username is already taken');
+        throw const ConflictException('Username is already taken');
       }
     }
 
-    await _db.query(
-      'UPDATE profiles SET ${updates.join(', ')} WHERE user_id = @user_id',
-      parameters: parameters,
-    );
+    try {
+      await _db.query(
+        'UPDATE profiles SET ${updates.join(', ')} WHERE user_id = @user_id',
+        parameters: parameters,
+      );
+    } on ServerException catch (e) {
+      if (e.code == '23505') {
+        throw const ConflictException('Username is already taken');
+      }
+      rethrow;
+    }
 
     return getProfile(userId);
   }

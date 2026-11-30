@@ -1,4 +1,5 @@
 import '../../../core/database/database.dart';
+import '../../../core/utils/request_helpers.dart' show Pagination;
 
 class QuotesRepository {
   QuotesRepository(this._db);
@@ -25,7 +26,12 @@ class QuotesRepository {
     };
   }
 
-  Future<List<Map<String, dynamic>>> getQuotes({String? category}) async {
+  /// Stable order (newest first) so that pages do not overlap; use
+  /// [getRandomQuote] for a random quote.
+  Future<List<Map<String, dynamic>>> getQuotes({
+    required Pagination pagination,
+    String? category,
+  }) async {
     final conditions = <String>[];
     final parameters = <String, dynamic>{};
 
@@ -35,13 +41,16 @@ class QuotesRepository {
     }
 
     final where = conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
+    parameters['limit'] = pagination.fetchLimit;
+    parameters['offset'] = pagination.offset;
 
     final result = await _db.query(
       '''
       SELECT id, text, author, category
       FROM quotes
       $where
-      ORDER BY random()
+      ORDER BY created_at DESC, id DESC
+      LIMIT @limit OFFSET @offset
       ''',
       parameters: parameters,
     );

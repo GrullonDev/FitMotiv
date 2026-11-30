@@ -9,42 +9,43 @@ Future<Response> onRequest(RequestContext context) async {
   if (context.request.method != HttpMethod.post) return methodNotAllowed();
 
   final body = await parseJsonBody(context);
-  final db = context.read<Database>();
-  final authRepo = AuthRepository(db);
 
-  // Validate required fields
-  final email = body['email'] as String?;
-  final password = body['password'] as String?;
-  final fullName = body['full_name'] as String?;
-
+  final email = readString(body, 'email', maxLength: 254);
   final emailError = validateEmail(email);
-  if (emailError != null) return jsonError(emailError);
-
-  final passwordError = validatePassword(password);
-  if (passwordError != null) return jsonError(passwordError);
-
-  final nameError = validateRequired(fullName, 'Full name');
-  if (nameError != null) return jsonError(nameError);
-
-  try {
-    final result = await authRepo.register(
-      email: sanitize(email!),
-      password: password!,
-      fullName: sanitize(fullName!),
-      username: sanitize(body['username'] as String? ?? ''),
-      bio: sanitize(body['bio'] as String? ?? ''),
-      fitnessGoal: sanitize(body['fitness_goal'] as String? ?? ''),
-      activityLevel: sanitize(body['activity_level'] as String? ?? ''),
-      age: (body['age'] as num?)?.toInt() ?? 0,
-      height: (body['height'] as num?)?.toDouble() ?? 0.0,
-      weight: (body['weight'] as num?)?.toDouble() ?? 0.0,
-    );
-    // Always return 201 to prevent email enumeration
-    return jsonCreated(result);
-  } on AuthException catch (e) {
-    // Username conflicts are safe to reveal (usernames are public)
-    return jsonError(e.message, statusCode: 409);
-  } catch (e) {
-    return jsonError('Registration failed', statusCode: 500);
+  if (emailError != null) {
+    throw BadRequestException(emailError, field: 'email');
   }
+
+  // Passwords are not sanitized (any character is allowed), only typed.
+  final password = body['password'];
+  if (password != null && password is! String) {
+    throw BadRequestException('password must be a string', field: 'password');
+  }
+  final passwordError = validatePassword(password as String?);
+  if (passwordError != null) {
+    throw BadRequestException(passwordError, field: 'password');
+  }
+
+  final fullName = readRequiredString(
+    body,
+    'full_name',
+    label: 'Full name',
+    maxLength: 200,
+  );
+
+  // Registration always returns 201 with a generic message (anti-enumeration);
+  // a username conflict surfaces as 409 via ConflictException.
+  final result = await AuthRepository(context.read<Database>()).register(
+    email: email!,
+    password: password!,
+    fullName: fullName,
+    username: readString(body, 'username', maxLength: 50) ?? '',
+    bio: readString(body, 'bio') ?? '',
+    fitnessGoal: readString(body, 'fitness_goal', maxLength: 200) ?? '',
+    activityLevel: readString(body, 'activity_level', maxLength: 200) ?? '',
+    age: readInt(body, 'age', min: 0, max: 150) ?? 0,
+    height: readDouble(body, 'height', min: 0, max: 400) ?? 0.0,
+    weight: readDouble(body, 'weight', min: 0, max: 1000) ?? 0.0,
+  );
+  return jsonCreated(result);
 }

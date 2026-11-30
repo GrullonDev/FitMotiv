@@ -2,6 +2,7 @@ import 'package:dart_frog/dart_frog.dart';
 
 import '../../../../lib/core/database/database.dart';
 import '../../../../lib/core/utils/json_response.dart';
+import '../../../../lib/core/utils/request_helpers.dart';
 import '../../../../lib/features/workouts/data/workouts_repository.dart';
 
 Future<Response> onRequest(RequestContext context) async {
@@ -12,7 +13,7 @@ Future<Response> onRequest(RequestContext context) async {
   final params = context.request.uri.queryParameters;
 
   final workout = await repo.getRandomWorkout(
-    category: params['category'],
+    category: readQueryString(params, 'category'),
   );
 
   if (workout == null) return jsonNotFound('No workouts available');

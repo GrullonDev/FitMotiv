@@ -8,23 +8,18 @@ import '../../../../lib/features/users/data/users_repository.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   final authUser = context.read<AuthUser>();
-  final db = context.read<Database>();
-  final usersRepo = UsersRepository(db);
+  final usersRepo = UsersRepository(context.read<Database>());
 
   switch (context.request.method) {
     case HttpMethod.get:
-      return _getProfile(usersRepo, authUser);
+      final profile = await usersRepo.getProfile(authUser.id);
+      if (profile == null) return jsonNotFound('Profile not found');
+      return jsonOk(profile);
     case HttpMethod.patch:
       return _updateProfile(context, usersRepo, authUser);
     default:
       return methodNotAllowed();
   }
-}
-
-Future<Response> _getProfile(UsersRepository repo, AuthUser authUser) async {
-  final profile = await repo.getProfile(authUser.id);
-  if (profile == null) return jsonNotFound('Profile not found');
-  return jsonOk(profile);
 }
 
 Future<Response> _updateProfile(
@@ -33,17 +28,31 @@ Future<Response> _updateProfile(
   AuthUser authUser,
 ) async {
   final body = await parseJsonBody(context);
-  if (body.isEmpty) return jsonError('Request body is empty');
+  if (body.isEmpty) throw BadRequestException('Request body is empty');
 
-  try {
-    final updated = await repo.updateProfile(authUser.id, body);
-    if (updated == null) return jsonNotFound('Profile not found');
-    return jsonOk(updated);
-  } catch (e) {
-    final message = e.toString();
-    if (message.contains('Username is already taken')) {
-      return jsonError('Username is already taken', statusCode: 409);
-    }
-    return jsonError('Failed to update profile', statusCode: 500);
+  // Validate and type every accepted field; unknown keys are ignored.
+  final fullName = readString(body, 'full_name', maxLength: 200);
+  if (fullName != null && fullName.isEmpty) {
+    throw BadRequestException('Full name cannot be empty', field: 'full_name');
   }
+  final username = readString(body, 'username', maxLength: 50);
+  if (username != null && username.isEmpty) {
+    throw BadRequestException('Username cannot be empty', field: 'username');
+  }
+
+  final updates = <String, dynamic>{
+    'full_name': fullName,
+    'username': username,
+    'bio': readString(body, 'bio'),
+    'fitness_goal': readString(body, 'fitness_goal', maxLength: 200),
+    'activity_level': readString(body, 'activity_level', maxLength: 200),
+    'avatar_url': readString(body, 'avatar_url', maxLength: 2048),
+    'age': readInt(body, 'age', min: 0, max: 150),
+    'height': readDouble(body, 'height', min: 0, max: 400),
+    'weight': readDouble(body, 'weight', min: 0, max: 1000),
+  };
+
+  final updated = await repo.updateProfile(authUser.id, updates);
+  if (updated == null) return jsonNotFound('Profile not found');
+  return jsonOk(updated);
 }

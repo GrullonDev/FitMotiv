@@ -16,20 +16,56 @@ podman compose up -d
 
 # 2. Copy and configure environment variables
 cp .env.example .env
-# Edit .env — set DB_PASSWORD and generate a JWT_SECRET:
+# Edit .env — JWT_SECRET is REQUIRED (the server refuses to start without a
+# secret of at least 32 characters):
 #   openssl rand -base64 64
 
 # 3. Install dependencies
 dart pub get
 
-# 4. Run migrations and seed data
-dart run lib/core/seed_data.dart
-
-# 5. Start the dev server
+# 4. Start the dev server (migrations and seed data run automatically at
+#    startup, from the `init` hook in main.dart)
 dart_frog dev
 ```
 
-The server starts at `http://localhost:8080`.
+The server starts at `http://localhost:8080`. If configuration is invalid
+(missing/placeholder/short `JWT_SECRET`, bad integers) or the database is
+unreachable, startup aborts with a `[FATAL]` message instead of serving
+requests.
+
+Production build: `./tool/build.sh && dart build/bin/server.dart`.
+
+> **Secrets:** plain `dart_frog build` copies `backend/.env` (JWT_SECRET, DB
+> password) into `build/.env`, and the generated `build/.dockerignore` does not
+> exclude it, so `docker build build/` would put it into the build context and
+> intermediate layers. `tool/build.sh` runs `dart_frog build`, deletes
+> `build/.env` and adds `.env` to `build/.dockerignore`. Never ship
+> `build/.env`; provide configuration as environment variables at runtime.
+> `.env` is read from the current working directory, so a server started
+> inside `build/` (or a container) uses only the process environment.
+
+> macOS + exFAT/network volumes: Finder creates `._*` AppleDouble files that
+> break `dart test` and `dart_frog` route scanning. Remove them with
+> `find . -name '._*' -not -path './.dart_tool/*' -delete` before running.
+
+## API conventions
+
+- Success: `{"success": true, "data": ...}`
+- Error: `{"success": false, "message": "...", "error": {"message": "..."}}`,
+  plus optional `"errors": {"field": ["msg"]}` for validation errors.
+  Malformed JSON, invalid UTF-8 or a non-object body returns 400; bodies over
+  1 MiB return 413 (checked from `Content-Length` and while streaming).
+- List endpoints are paginated with `?limit=` (default 50, clamped to 1..100)
+  and `?offset=` (default 0). `data` stays a JSON array and a sibling
+  `"pagination": {"limit", "offset", "count", "has_more"}` is added.
+  Non-integer values return 400.
+- Authenticated routes use `Authorization: Bearer <access_token>`; refresh
+  tokens are rejected as bearer tokens.
+- Logout revokes refresh tokens only. Access tokens are stateless JWTs and
+  stay valid until they expire (`ACCESS_TOKEN_EXPIRY_MINUTES`, default 15);
+  clients must discard them on logout.
+- Text query parameters (e.g. `category`) containing control characters, or
+  longer than 100 characters, return 400.
 
 ## API Endpoints
 
@@ -46,7 +82,7 @@ The server starts at `http://localhost:8080`.
 | POST   | `/api/v1/auth/register` | No   | Create account           |
 | POST   | `/api/v1/auth/login`    | No   | Login (returns tokens)   |
 | POST   | `/api/v1/auth/refresh`  | No   | Rotate refresh token     |
-| POST   | `/api/v1/auth/logout`   | Yes  | Revoke refresh token     |
+| POST   | `/api/v1/auth/logout`   | Yes  | Revoke refresh token (or all if none given) |
 
 ### Users
 
@@ -71,7 +107,7 @@ The server starts at `http://localhost:8080`.
 | POST   | `/api/v1/progress/weight`     | Yes  | Log weight                |
 | GET    | `/api/v1/progress/goals`      | Yes  | User goals                |
 | POST   | `/api/v1/progress/goals`      | Yes  | Create goal               |
-| PATCH  | `/api/v1/progress/goals/:id`  | Yes  | Toggle goal completed     |
+| PATCH  | `/api/v1/progress/goals/:id`  | Yes  | Toggle (or set via `is_completed`) |
 | GET    | `/api/v1/progress/sessions`   | Yes  | Workout sessions          |
 | POST   | `/api/v1/progress/sessions`   | Yes  | Log workout session       |
 
@@ -97,28 +133,53 @@ The server starts at `http://localhost:8080`.
 
 ```
 backend/
+├── main.dart                         # Entrypoint: init hook (config + DB + migrations)
 ├── lib/
-│   └── core/
-│       ├── database.dart         # PostgreSQL connection pool
-│       ├── env.dart              # Environment configuration
-│       ├── migrator.dart         # Database migration runner
-│       ├── seed_data.dart        # Seed data for development
-│       ├── auth_middleware.dart   # JWT authentication middleware
-│       ├── jwt_service.dart      # JWT token creation/verification
-│       ├── password_hasher.dart  # BCrypt password hashing
-│       ├── request_helpers.dart  # Request body parsing
-│       └── json_response.dart    # Standardized JSON responses
-├── routes/
-│   └── api/v1/                   # File-system based routing
-├── docker-compose.yml            # PostgreSQL container (works with podman compose)
-├── .env.example                  # Environment template
+│   ├── core/
+│   │   ├── config/env.dart           # Environment configuration + validation
+│   │   ├── database/database.dart    # PostgreSQL connection pool
+│   │   ├── database/migrator.dart    # Database migration runner
+│   │   ├── middleware/               # auth, error handler, request logger
+│   │   └── utils/                    # JSON envelopes, JWT, hashing, request helpers
+│   ├── database/seeds/seed_data.dart # Seed data for development
+│   ├── features/*/data/              # Repositories (auth, users, workouts, ...)
+│   └── server_init.dart              # One-time server initialization
+├── routes/api/v1/                    # File-system based routing
+├── test/                             # Unit tests + DB integration tests
+├── docker-compose.yml                # PostgreSQL container (works with podman compose)
+├── .env.example                      # Environment template
 └── pubspec.yaml
+```
+
+## Tests
+
+```bash
+dart analyze
+dart test                 # unit tests; DB integration tests are skipped
+```
+
+DB integration tests (`test/integration/`) run only when `TEST_DB_HOST`,
+`TEST_DB_PORT`, `TEST_DB_NAME` and `TEST_DB_USER` are ALL set
+(`TEST_DB_PASSWORD` optional); there are no defaults, and a partial
+configuration skips the suite. They DROP and recreate the `public` schema, so
+use a dedicated, disposable database owned by the connecting role (never your
+development database):
+
+```bash
+TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=5432 TEST_DB_NAME=fitmotiv_test \
+TEST_DB_USER=fitmotiv_user TEST_DB_PASSWORD=fitmotiv_dev_password dart test
 ```
 
 ## Database
 
+Seed data (quotes, 6 public workouts with 5–7 exercises each, meal plans,
+recipes) is inserted at startup. Seeding is idempotent: catalog tables are
+seeded only when empty, and exercises are added only to stock workouts that
+have none (this also back-fills databases created by earlier versions; user
+workouts are never touched).
+
 PostgreSQL 16 via Podman (or Docker). Migrations run automatically on server start
-and are defined in `lib/core/migrator.dart`.
+and are defined in `lib/core/database/migrator.dart`.
 
 ### Tables
 
@@ -140,8 +201,30 @@ See `.env.example` for the full list. Key ones:
 | Variable                     | Description                   |
 |------------------------------|-------------------------------|
 | `DB_HOST`, `DB_PORT`, etc.   | PostgreSQL connection         |
-| `JWT_SECRET`                 | Secret for signing JWTs       |
+| `JWT_SECRET`                 | **Required.** Secret for signing JWTs (>= 32 chars, not the placeholder) |
+| `DB_POOL_SIZE`               | Max pooled DB connections (default: 10) |
+| `HOST`, `PORT`               | Optional bind overrides, see below |
 | `ACCESS_TOKEN_EXPIRY_MINUTES`| Access token lifetime (default: 15) |
 | `REFRESH_TOKEN_EXPIRY_DAYS`  | Refresh token lifetime (default: 30) |
 | `MAX_LOGIN_ATTEMPTS`         | Failed logins before lockout  |
 | `LOGIN_LOCKOUT_MINUTES`      | Lockout duration              |
+
+### Bind address and port
+
+Resolved in `main.dart` (`run` hook), highest priority first:
+
+| | Address | Port |
+|---|---|---|
+| 1. process environment | `HOST` | `PORT` |
+| 2. `.env` in the working directory | `HOST` | `PORT` |
+| 3. dart_frog default | built server: all interfaces (IPv4 + IPv6); `dart_frog dev`: `--hostname` or all interfaces | built server: 8080; `dart_frog dev`: `--port` (default 8080) |
+
+- `HOST` must be an IP literal (`0.0.0.0`, `127.0.0.1`, `::`) or `localhost`
+  (= `127.0.0.1`); anything else aborts startup. `HOST=0.0.0.0` is IPv4 only;
+  leave it unset for dual-stack.
+- A `PORT` in `.env` overrides `dart_frog dev --port`, so `.env.example`
+  leaves both commented out.
+- The actual binding is logged as `[Server] Listening on <address>:<port>`.
+
+Process environment variables take precedence over values in `.env`; empty
+values are treated as unset (defaults apply).

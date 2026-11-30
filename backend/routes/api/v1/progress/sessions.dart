@@ -8,16 +8,15 @@ import '../../../../lib/features/progress/data/progress_repository.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   final authUser = context.read<AuthUser>();
-  final db = context.read<Database>();
-  final repo = ProgressRepository(db);
+  final repo = ProgressRepository(context.read<Database>());
 
   switch (context.request.method) {
     case HttpMethod.get:
-      final params = context.request.uri.queryParameters;
-      final limit = parsePaginationParam(params['limit'], defaultValue: 50, max: 100);
-      final offset = parsePaginationParam(params['offset']);
-      final sessions = await repo.getWorkoutSessions(authUser.id, limit: limit, offset: offset);
-      return jsonOk(sessions);
+      final pagination = Pagination.fromQuery(
+        context.request.uri.queryParameters,
+      );
+      final rows = await repo.getWorkoutSessions(authUser.id, pagination);
+      return jsonPaginated(rows, pagination);
     case HttpMethod.post:
       return _logSession(context, repo, authUser);
     default:
@@ -32,11 +31,28 @@ Future<Response> _logSession(
 ) async {
   final body = await parseJsonBody(context);
 
-  final workoutName = body['workout_name'] as String?;
-  if (workoutName == null || workoutName.isEmpty) {
-    return jsonError('Workout name is required');
+  final workoutName = readRequiredString(
+    body,
+    'workout_name',
+    label: 'Workout name',
+    maxLength: 200,
+  );
+  final workoutId = readString(body, 'workout_id', maxLength: 36);
+  if (workoutId != null && workoutId.isNotEmpty && !isValidUuid(workoutId)) {
+    throw BadRequestException(
+      'workout_id must be a UUID',
+      field: 'workout_id',
+    );
   }
 
-  final session = await repo.logWorkoutSession(authUser.id, body);
+  final session = await repo.logWorkoutSession(
+    authUser.id,
+    workoutName: workoutName,
+    workoutId: (workoutId == null || workoutId.isEmpty) ? null : workoutId,
+    durationMinutes:
+        readInt(body, 'duration_minutes', min: 0, max: 24 * 60) ?? 0,
+    caloriesBurned: readInt(body, 'calories_burned', min: 0, max: 100000) ?? 0,
+    notes: readString(body, 'notes') ?? '',
+  );
   return jsonCreated(session);
 }
