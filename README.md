@@ -27,7 +27,7 @@
       <h4 style="margin: 0 0 10px 0; color: #f39c12; font-size: 16px; text-align: center;">🚀 Inicio Rápido</h4>
       <div style="font-size: 14px; line-height: 1.8;">
         <a href="#configuración-inicial" style="color: #ecf0f1; text-decoration: none; display: block; margin: 4px 0; padding: 3px 8px; border-radius: 4px; transition: background-color 0.3s;">⚙️ Configuración Inicial</a>
-        <a href="#backend-y-urls" style="color: #ecf0f1; text-decoration: none; display: block; margin: 4px 0; padding: 3px 8px; border-radius: 4px;">🔗 Backend y URLs</a>
+        <a href="#inicio-rápido-desde-un-clone-limpio" style="color: #ecf0f1; text-decoration: none; display: block; margin: 4px 0; padding: 3px 8px; border-radius: 4px;">🔗 Inicio rápido (app + backend)</a>
         <a href="#flavors-y-entornos" style="color: #ecf0f1; text-decoration: none; display: block; margin: 4px 0; padding: 3px 8px; border-radius: 4px;">🏗️ Flavors y Entornos</a>
         <a href="#vs-code-setup" style="color: #ecf0f1; text-decoration: none; display: block; margin: 4px 0; padding: 3px 8px; border-radius: 4px;">💻 VS Code Setup</a>
       </div>
@@ -82,65 +82,158 @@
   </h2>
 </div>
 
-### Setup Automático (Recomendado)
+> **Monorepo:** la app Flutter está en la raíz y el backend Dart Frog en [`backend/`](backend/README.md), en **este mismo repositorio** (el antiguo repo `FitMotiv-Backend` ya no se usa). El backend escucha en el puerto **8080**.
+
+### Inicio rápido (desde un clone limpio)
+
 ```bash
-# Clona el repositorio
 git clone https://github.com/GrullonDev/FitMotiv.git
-cd fit_motiv
+cd FitMotiv
+git checkout develop
 
-# Ejecuta el script de configuración
-./setup_env.sh
+./setup_env.sh          # fvm install, backend/.env (JWT_SECRET aleatorio), PostgreSQL 16, pub get
 ```
 
-### Setup Manual
+Luego, en dos terminales:
+
 ```bash
-# 1. Copia el archivo de variables de entorno
-cp .env.example .env
+# Terminal 1 — backend en http://localhost:8080
+cd backend
+dart_frog dev                                # o: fvm dart pub global run dart_frog_cli:dart_frog dev
+curl http://localhost:8080/api/v1/health     # al arrancar se aplican migraciones + seeds
 
-# 2. Edita .env con tus URLs reales
-nano .env  # o usa tu editor preferido
-
-# 3. Instala dependencias
-flutter pub get
-
-# 4. Ejecuta la aplicación
-flutter run -t lib/main_dev.dart
+# Terminal 2 — app
+fvm flutter run          # ver "Ejecutar la app" más abajo (entry point / flavor)
 ```
 
----
+### Setup manual paso a paso
 
-## 🌐 Backend y URLs
+#### 1. Toolchain (FVM)
 
-### ⚠️ IMPORTANTE: Backend Local Requerido
+La versión de Flutter está fijada en [`.fvmrc`](.fvmrc): **Flutter 3.50.0 → Dart 3.14.0**. El backend (`backend/pubspec.yaml`, `sdk: ^3.11.0`) usa el mismo Dart.
 
-Para ejecutar la aplicación en modo desarrollo, **necesitas tener el backend ejecutándose localmente**.
+```bash
+brew tap leoafarias/fvm && brew install fvm     # o: dart pub global activate fvm
+fvm install                                     # instala la versión de .fvmrc
+fvm flutter --version                           # Flutter 3.50.0 • Dart 3.14.0
+fvm dart pub global activate dart_frog_cli      # CLI de Dart Frog (comando dart_frog)
+```
 
-#### Iniciar el Backend:
+> Ejecuta los comandos `fvm` **desde la raíz del repo**: fvm usa el `.fvmrc` del directorio actual.
+
+#### 2. PostgreSQL 16 (Podman preferido, Docker compatible)
+
+```bash
+cp backend/.env.example backend/.env            # luego pon JWT_SECRET (ver paso 3)
+
+# Opción A: compose (requiere un provider: podman-compose o docker-compose)
+cd backend && podman compose up -d && cd ..     # o: docker compose up -d
+
+# Opción B: helper (usa compose si existe; si no, `podman run`/`docker run` equivalente)
+scripts/dev_db.sh up         # status | down | reset
+```
+
+`backend/docker-compose.yml` lee `backend/.env` para `DB_NAME`, `DB_USER`, `DB_PASSWORD` y `DB_PORT`, así que el contenedor y el backend siempre usan los mismos valores (BD `fitmotiv`, usuario `fitmotiv_user`, contraseña `fitmotiv_dev_password`, en `127.0.0.1:${DB_PORT}`, 5432 por defecto). Un valor vacío en `backend/.env` usa el mismo valor por defecto que el backend. Son credenciales solo para desarrollo local.
+Si ya tienes otro PostgreSQL en el puerto 5432, pon `DB_PORT=55433` (u otro libre) en `backend/.env`.
+
+> En macOS/Windows Podman necesita su VM: `podman machine init` (una vez) y `podman machine start`.
+> `podman compose` delega en `podman-compose` o `docker-compose`; si no tienes ninguno, usa `scripts/dev_db.sh`.
+
+#### 3. Variables del backend (`backend/.env`)
+
+`JWT_SECRET` es **obligatorio** (mínimo 32 caracteres); `./setup_env.sh` lo genera por ti. A mano:
+
+```bash
+openssl rand -base64 64 | tr -d '\n'            # -> JWT_SECRET=
+```
+
+El servidor **no arranca** (`[FATAL]`, código de salida distinto de 0) si `JWT_SECRET` está vacío, es el placeholder antiguo o tiene menos de 32 caracteres.
+Las variables `DB_*` vacías usan los valores locales por defecto (`fitmotiv` / `fitmotiv_user` / `fitmotiv_dev_password`), los mismos que usa `docker-compose.yml`. Son solo para desarrollo local.
+
+Las variables reales del entorno tienen prioridad sobre `backend/.env` (así lo configura la CI). Lista completa en [`backend/.env.example`](backend/.env.example); detalles del backend (API, tests de integración con `TEST_DB_*`) en [`backend/README.md`](backend/README.md).
+
+> `dart_frog dev` necesita una terminal interactiva (TTY) y usa el `dart` que haya en tu `PATH` (necesita Dart >= 3.11; la versión fijada es 3.14.0). Para usar el SDK fijado por fvm: `fvm dart pub global run dart_frog_cli:dart_frog dev`.
+> Sin TTY (scripts/CI) usa el build: `./tool/build.sh && cd build && dart pub get && PORT=8080 dart bin/server.dart` (desde `backend/`). Usa siempre `./tool/build.sh` en lugar de `dart_frog build`: hace el mismo build pero elimina `build/.env` (que contendría `JWT_SECRET`) y excluye `.env` de `build/.dockerignore`. En producción pasa la configuración como variables de entorno.
+>
+> **Dirección y puerto:** prioridad *variable de entorno del proceso* > `backend/.env` > valor por defecto de Dart Frog (build: todas las interfaces, puerto 8080; `dart_frog dev`: `--hostname` / `--port`, 8080 por defecto). En `backend/.env.example`, `HOST` y `PORT` vienen comentados a propósito: un `PORT` en `.env` anularía `dart_frog dev --port`. `HOST` debe ser una IP o `localhost` (si no, el servidor termina con `[FATAL]`, código 255). `HOST=0.0.0.0` escucha **solo IPv4**; sin `HOST` escucha en todas las interfaces (IPv4 + IPv6).
+
+#### 4. Migraciones y datos semilla
+
+No hay un comando aparte: al **arrancar**, el hook `init` de `backend/main.dart` ejecuta `ensureInitialized()` (`backend/lib/server_init.dart`): valida la configuración (aborta con `[FATAL]` si falta `JWT_SECRET` o es inválido), conecta a PostgreSQL, aplica las migraciones pendientes (`backend/lib/core/database/migrator.dart`, tabla `_migrations`) y después los seeds idempotentes (`backend/lib/database/seeds/seed_data.dart`; solo insertan si la tabla está vacía).
+
 ```bash
 cd backend
-
-# 1. Inicia PostgreSQL (Podman o Docker)
-podman compose up -d
-
-# 2. Configura variables de entorno
-cp .env.example .env
-# Edita .env — genera JWT_SECRET: openssl rand -base64 64
-
-# 3. Instala dependencias e inicia el servidor
 dart pub get
-dart_frog dev
+dart_frog dev                                   # http://localhost:8080
+curl http://localhost:8080/api/v1/health        # {"success":true,"data":{"status":"healthy","database":"connected",...}}
+curl http://localhost:8080/api/v1/quotes/random # 200 => migraciones + seeds aplicados
 ```
 
-Consulta `backend/README.md` para más detalles.
+Para empezar con una BD limpia: `scripts/dev_db.sh reset` (**borra los datos locales**) y `scripts/dev_db.sh up`.
 
-#### URLs Configuradas:
-- **Desarrollo**: `http://localhost:8080` (Backend local requerido)
+#### 5. Configuración de la app (URL del backend)
 
-#### ¿No tienes el backend?
-Si no puedes ejecutar el backend localmente:
-1. Contacta al administrador del proyecto para acceso
-2. O cambia `DEV_API_URL` en `.env` a una URL de testing disponible
-3. Algunas funciones pueden no estar disponibles sin el backend
+La app se configura en **tiempo de compilación** con `--dart-define`. No se empaqueta ningún `.env`: un clone limpio compila y pasa los tests sin copiar nada. La única fuente de verdad es `lib/core/config/app_config.dart`.
+
+| define | Significado | Por defecto |
+|---|---|---|
+| `API_URL` | Origen del backend, p. ej. `http://192.168.1.20:8080` (la app llama a `<API_URL>/api/v1/...`; se ignora un `/` o `/api` final) | debug/profile: emulador Android `http://10.0.2.2:8080`; simulador iOS / macOS `http://localhost:8080`. **release: ninguno** (la app muestra una pantalla de "no configurado") |
+| `APP_ENV` | `dev` / `prod` (etiqueta + logging por defecto) | `dev` en debug/profile, `prod` en release |
+| `HTTP_LOG` | `true` registra solo `MÉTODO ruta -> status` (nunca cabeceras, cuerpos ni tokens); se ignora en release | `false` |
+
+| Destino | Qué hacer |
+|---|---|
+| Emulador Android | nada: `http://10.0.2.2:8080` por defecto (el `localhost` del emulador es el propio emulador) |
+| Simulador iOS / desktop | nada: `http://localhost:8080` por defecto |
+| Dispositivo físico | `--dart-define=API_URL=http://<IP-LAN-de-tu-equipo>:8080` (sin `HOST`, el backend escucha en todas las interfaces; no uses `HOST=127.0.0.1`/`localhost`, y abre el puerto en el firewall si hace falta) |
+
+Override opcional con fichero (las copias `.env.dev`/`.env.prod` están en `.gitignore`; la plantilla es `.env.example`, sin secretos):
+
+```bash
+cp .env.example .env.dev
+fvm flutter run --dart-define-from-file=.env.dev
+```
+
+> Nunca pases secretos del servidor (JWT_SECRET, contraseñas de BD) a la app: todo `--dart-define` queda dentro del binario.
+
+#### 6. Ejecutar la app
+
+```bash
+fvm flutter pub get
+fvm flutter devices
+
+fvm flutter run -d <emulador-o-simulador>       # dev por defecto (pubspec: default-flavor: dev)
+fvm flutter run --dart-define=API_URL=http://192.168.1.20:8080 -d <dispositivo>   # dispositivo físico
+
+# Release (API_URL obligatorio):
+fvm flutter build apk --release --dart-define=API_URL=https://<host-prod> --dart-define=APP_ENV=prod
+```
+
+Test opcional contra la API real (registra un usuario desechable: usa solo una BD desechable):
+
+```bash
+FITMOTIV_API_URL=http://localhost:8080 fvm flutter test test/integration/api_smoke_test.dart
+```
+
+#### 7. Verificar como la CI
+
+```bash
+scripts/ci_local.sh                    # backend + flutter: pub get, format, analyze, test
+scripts/ci_local.sh flutter            # solo la app
+scripts/ci_local.sh all --smoke        # + build del backend, arranque y comprobación de migraciones/seeds (requiere BD)
+scripts/ci_local.sh all --android      # + APK debug (flavor dev por defecto)
+scripts/ci_local.sh all --ios          # + build de simulador iOS (macOS)
+
+# tests de integración del backend (BORRAN el esquema public de esa BD: usa una BD desechable)
+TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=5432 TEST_DB_NAME=fitmotiv_it TEST_DB_USER=fitmotiv_user TEST_DB_PASSWORD=... scripts/ci_local.sh backend
+```
+
+La CI de GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) ejecuta los mismos pasos:
+
+- **backend**: Dart 3.14.0, contenedor `postgres:16`, `dart format`, `dart analyze`, `dart test` (con los tests de integración contra una BD desechable) y un *smoke test* del servidor compilado (`/api/v1/health`, endpoints con seeds y tabla `_migrations`).
+- **flutter**: versión leída de `.fvmrc`, `dart format lib test`, `flutter analyze --no-fatal-infos lib test` y `flutter test`. El análisis se limita a `lib` y `test` porque la raíz también contiene `backend/`, cuyos paquetes no se resuelven en ese job. Errores y *warnings* hacen fallar la CI; los *infos* no (ahora mismo hay 2 avisos `deprecated_member_use` en el código generado `lib/l10n/app_localizations.dart`).
+- **android**: `flutter build apk --debug` (flavor `dev` por `default-flavor`).
+- **ios** (opcional, no bloquea): solo con *workflow_dispatch* (`ios=true`) o con la etiqueta `ci:ios` en un PR. **Hoy falla en un checkout limpio**: `ios/Runner.xcodeproj` referencia `ios/Runner/GoogleService-Info.plist` (configuración antigua de Firebase), que está en `.gitignore` y por tanto no existe en el runner. Está pendiente decidir si se elimina esa referencia o se aporta el fichero; `ios/` no se ha modificado.
 
 ---
 
@@ -153,24 +246,21 @@ Este proyecto soporta múltiples entornos con diferentes configuraciones:
 
 ### Comandos Rápidos:
 ```bash
-# Desarrollo (requiere backend local)
-flutter run -t lib/main_dev.dart
+# Desarrollo (backend local; flavor dev por defecto)
+fvm flutter run
 
-# Producción
-flutter run -t lib/main_prod.dart
-
-# Usando scripts
-./build_scripts.sh run-dev
-./build_scripts.sh run-prod
+# Producción (API_URL obligatorio en release)
+fvm flutter run --release --dart-define=API_URL=https://<host-prod> --dart-define=APP_ENV=prod
 ```
 
 ### Android Flavors:
+`android/app/build.gradle.kts` define los flavors `dev` y `prod`; `pubspec.yaml` fija `default-flavor: dev`.
 ```bash
 # APK de desarrollo
-flutter build apk -t lib/main_dev.dart --flavor dev --debug
+fvm flutter build apk --debug                      # equivale a --flavor dev
 
 # APK de producción
-flutter build apk -t lib/main_prod.dart --flavor prod --release
+fvm flutter build apk --release --flavor prod --dart-define=API_URL=https://<host-prod> --dart-define=APP_ENV=prod
 ```
 
 ---
@@ -219,8 +309,9 @@ flutter build apk -t lib/main_prod.dart --flavor prod --release
 ---
 
 ## 🛠️ Tecnologías
-- **Flutter** 3.32.4 (gestión con **FVM**)
-- **Dart** 3.x
+- **Flutter** 3.50.0 (fijado en `.fvmrc`, gestión con **FVM**)
+- **Dart** 3.14.0
+- **Backend**: Dart Frog + PostgreSQL 16 (`backend/`)
 - **State Management**: Provider + GetIt
 - **Animaciones**: animate_do
 - **Tipografía**: google_fonts (Poppins)
@@ -274,56 +365,13 @@ AppConfig (Singleton)
 
 ## 🚀 Instalación y Ejecución
 
+Ver **[Configuración Inicial](#configuración-inicial)** arriba: es la única guía de instalación mantenida (FVM con la versión de `.fvmrc`, PostgreSQL con Podman/Docker, `backend/.env`, migraciones/seeds, backend en `:8080` y app en emulador/simulador).
+
 ### Requisitos
-- **Flutter** 3.32.4 o superior
-- **Dart** 3.x
-- **FVM** (Flutter Version Manager) - Recomendado
-
-#### Instalar FVM:
-```bash
-dart pub global activate fvm
-```
-
-### Pasos de Instalación:
-
-#### 1. Clonar el repositorio:
-```bash
-git clone https://github.com/GrullonDev/FitMotiv.git
-cd fit_motiv
-```
-
-#### 2. Configurar Flutter (con FVM):
-```bash
-fvm install 3.32.4
-fvm use 3.32.4
-```
-
-#### 3. Configurar variables de entorno:
-```bash
-# Copia el archivo de ejemplo
-cp .env.example .env
-
-# Edita con tus configuraciones
-nano .env
-```
-
-#### 4. Instalar dependencias:
-```bash
-fvm flutter pub get
-# O sin FVM: flutter pub get
-```
-
-#### 5. Ejecutar la aplicación:
-```bash
-# Desarrollo (requiere backend local)
-fvm flutter run -t lib/main_dev.dart
-
-# Producción
-fvm flutter run -t lib/main_prod.dart
-
-# O usar scripts
-./build_scripts.sh run-dev
-```
+- **FVM** (Flutter Version Manager); instala la versión fijada en `.fvmrc` (**Flutter 3.50.0 / Dart 3.14.0**)
+- **Podman** (preferido) o **Docker** para PostgreSQL 16
+- **Dart Frog CLI**: `fvm dart pub global activate dart_frog_cli`
+- Android: Android SDK + JDK 21 + un emulador (AVD). iOS: macOS + Xcode + simulador.
 
 ---
 
@@ -409,44 +457,25 @@ git commit -m "feat: nueva funcionalidad"
 
 ## 🔐 Variables de Entorno
 
-### Archivo .env (NO se sube al repositorio)
+| Dónde | Lo usa | Plantilla | Contiene secretos |
+|---|---|---|---|
+| `backend/.env` | Servidor Dart Frog + `backend/docker-compose.yml` | `backend/.env.example` (solo placeholders) | **Sí** (`JWT_SECRET`, `DB_PASSWORD`); está en `.gitignore`, nunca se sube |
+| `--dart-define` (`API_URL`, `APP_ENV`, `HTTP_LOG`) | App Flutter | `.env.example` (para `--dart-define-from-file`) | **No**: queda dentro del binario de la app |
 
-Crea tu archivo `.env` basado en `.env.example`:
+Variables del backend más importantes (lista completa en `backend/.env.example`):
 
-```bash
-# URLs de API
-DEV_API_URL=http://localhost:8080          # Backend local
-PROD_API_URL=https://api.tuapp.com/api     # Servidor remoto
-
-# Configuraciones de timeout
-DEV_TIMEOUT_SECONDS=30
-PROD_TIMEOUT_SECONDS=15
-
-# Logging
-DEV_ENABLE_LOGGING=true
-PROD_ENABLE_LOGGING=false
-```
-
-### Uso en código:
-```dart
-import 'package:fit_motiv/core/config/app_config.dart';
-
-// Obtener URL según el entorno
-String apiUrl = AppConfig.instance.apiBaseUrl;
-
-// Construir URLs completas
-String loginUrl = AppConfig.instance.getApiUrl('/auth/login');
-
-// Verificar entorno
-if (AppConfig.instance.isDevelopment) {
-  print('Ejecutando en desarrollo');
-}
-```
+| Variable | Descripción |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión a PostgreSQL (también las usa `docker-compose.yml`; `DB_PORT` es el puerto del host) |
+| `JWT_SECRET` | **Obligatorio**, mínimo 32 caracteres: `openssl rand -base64 64 \| tr -d '\n'` |
+| `PORT` | Puerto (prioridad: entorno del proceso > `backend/.env` > Dart Frog: 8080 o `dart_frog dev --port`). Comentado en `.env.example` para no anular `--port` |
+| `HOST` | Dirección de escucha: una IP o `localhost` (otro valor = `[FATAL]`, código 255). Sin definir = todas las interfaces; `0.0.0.0` = solo IPv4. Misma prioridad que `PORT` |
+| `TEST_DB_*` | Solo para los tests de integración del backend (BD desechable; ver `backend/README.md`) |
 
 ### Agregar nuevas variables:
-1. Agrega al archivo `.env.example`
-2. Agrega a tu `.env` personal
-3. Extiende `AppConfig` para leer la variable
+1. Agrégala a `backend/.env.example` (con un placeholder) o, si es de la app, a `.env.example` y a `lib/core/config/app_config.dart`
+2. Agrégala a tu configuración local
+3. Si la CI la necesita, añádela en `.github/workflows/ci.yml` (solo valores de prueba)
 
 ---
 
@@ -512,61 +541,52 @@ El proyecto utiliza un `.gitignore` avanzado que excluye automáticamente archiv
 
 ### Problemas Comunes:
 
-#### "AppConfig no ha sido inicializado"
-```bash
-# Solución:
-1. Verifica que existe el archivo .env
-2. Ejecuta: flutter pub get
-3. Reinicia la aplicación
-```
+#### `No file or variants found for asset: .env.dev`
+Tu `pubspec.yaml` es de una versión anterior que todavía declara `.env.dev`/`.env.prod` como assets. Actualiza la rama (el cliente actual usa `--dart-define`), o crea las copias locales: `cp .env.example .env.dev && cp .env.example .env.prod`.
 
-#### "Failed host lookup: localhost"
-```bash
-# Solución:
-1. Asegúrate de que el backend esté ejecutándose
-2. Verifica que la URL en .env sea correcta
-3. En emulador Android, usa: 10.0.2.2:8000 en lugar de localhost:8000
-```
+#### El backend termina con `[FATAL]` al arrancar
+Configuración inválida: `JWT_SECRET` vacío, placeholder o con menos de 32 caracteres, enteros mal formados, o BD inaccesible. Revisa `backend/.env`.
+
+#### "Failed host lookup" / "Connection refused" desde la app
+1. Comprueba el backend: `curl http://localhost:8080/api/v1/health`
+2. Emulador Android: la URL debe ser `http://10.0.2.2:8080` (no `localhost`), que es el valor por defecto en debug
+3. Dispositivo físico: `--dart-define=API_URL=http://<IP-LAN>:8080` y verifica el firewall
+
+#### El backend responde 503 en `/api/v1/health`
+503 significa BD no disponible o, bajo carga, *timeout* del pool o de la consulta (reintentable). Si persiste, PostgreSQL no está accesible o las credenciales no coinciden: `scripts/dev_db.sh status` y revisa `DB_*` en `backend/.env`.
+PostgreSQL fija usuario y contraseña en el **primer** arranque del volumen: si cambiaste `DB_USER`/`DB_PASSWORD` después, vuelve a los valores originales en `backend/.env` o recrea el volumen con `scripts/dev_db.sh reset` (**borra los datos locales**).
+
+#### `port 5432 already in use` al iniciar PostgreSQL
+Otro PostgreSQL usa el 5432: pon `DB_PORT=55433` en `backend/.env` y vuelve a ejecutar `scripts/dev_db.sh up`.
+
+#### `podman compose`: "looking up compose provider failed"
+Podman no trae compose: instala `podman-compose` o `docker-compose`, o usa `scripts/dev_db.sh up` (no lo necesita).
+
+#### `Failed to decode data using encoding 'utf-8'` con rutas `._algo.dart`
+Ocurre si el repo está en un disco exFAT/SMB en macOS (ficheros AppleDouble `._*`). `scripts/ci_local.sh` los limpia; a mano: `find . -name '._*' -not -path './.git/*' -delete`.
+En esos discos el build de Android puede fallar con `.../._drawable-v21' is not a directory` (macOS los crea durante el build): clona el repo en un disco APFS para compilar Android.
 
 #### "The Xcode project does not define custom schemes"
-```bash
-# Solución (ya implementada):
-- Usa los comandos sin --flavor para iOS
-- Los flavors funcionan automáticamente con diferentes entry points
-```
+`ios/Runner.xcodeproj` define los esquemas `dev`, `prod` y `Runner`, y `pubspec.yaml` fija `default-flavor: dev`. Si Xcode no encuentra el esquema, pasa `--flavor dev` explícitamente.
 
 #### Errores de dependencias:
 ```bash
-# Limpiar y reinstalar:
-flutter clean
-flutter pub get
-
-# O usar script:
-./build_scripts.sh clean
-./build_scripts.sh install
+fvm flutter clean && fvm flutter pub get
+# o: ./build_scripts.sh clean
 ```
 
 #### Problemas con FVM:
 ```bash
-# Reinstalar versión:
-fvm install 3.32.4
-fvm use 3.32.4
+fvm install            # reinstala la versión de .fvmrc (3.50.0)
 fvm flutter doctor
 ```
 
 ### Comandos de Diagnóstico:
 ```bash
-# Verificar instalación
-flutter doctor
-
-# Analizar código
-flutter analyze
-
-# Ver dispositivos
-flutter devices
-
-# Verificar configuración del proyecto
-./build_scripts.sh help
+fvm flutter doctor
+scripts/ci_local.sh
+scripts/dev_db.sh status
+curl http://localhost:8080/api/v1/health
 ```
 
 ---
@@ -614,8 +634,7 @@ flutter devices
    - Mantén el código limpio y documentado
 7. **Prueba** tu código antes de commitear:
    ```bash
-   flutter analyze
-   flutter test
+   scripts/ci_local.sh
    ./check_security.sh
    ./build_scripts.sh run-dev
    ```
@@ -656,7 +675,7 @@ flutter devices
 - `chore:` Tareas de mantenimiento
 
 #### Antes de enviar PR:
-- [ ] El código pasa `flutter analyze`
+- [ ] `scripts/ci_local.sh` pasa (format, analyze y tests de app y backend)
 - [ ] La app funciona en dev y prod
 - [ ] Has probado en iOS y Android (si es posible)
 - [ ] La documentación está actualizada
@@ -694,7 +713,7 @@ Consulta el archivo `LICENSE` para más detalles.
 - **Proyecto**: [FitMotiv](https://github.com/GrullonDev/FitMotiv)
 
 ### Enlaces Relacionados:
-- 🔗 **Backend**: incluido en `backend/` (Dart Frog + PostgreSQL)
+- 🔗 **Backend**: [`backend/`](backend/README.md) (Dart Frog, en este repositorio)
 - 📱 **App Store**: *Próximamente*
 - 🤖 **Google Play**: *Próximamente*
 
