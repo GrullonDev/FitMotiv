@@ -34,7 +34,9 @@ class Database {
     );
 
     _initialized = true;
-    stdout.writeln('[DB] Pool connected to PostgreSQL at ${Env.dbHost}:${Env.dbPort}/${Env.dbName}');
+    stdout.writeln(
+      '[DB] Pool connected to PostgreSQL at ${Env.dbHost}:${Env.dbPort}/${Env.dbName}',
+    );
   }
 
   Pool get pool {
