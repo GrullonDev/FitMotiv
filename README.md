@@ -233,7 +233,7 @@ La CI de GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 - **backend**: Dart 3.14.0, contenedor `postgres:16`, `dart format`, `dart analyze`, `dart test` (con los tests de integración contra una BD desechable) y un *smoke test* del servidor compilado (`/api/v1/health`, endpoints con seeds y tabla `_migrations`).
 - **flutter**: versión leída de `.fvmrc`, `dart format lib test`, `flutter analyze --no-fatal-infos lib test` y `flutter test`. El análisis se limita a `lib` y `test` porque la raíz también contiene `backend/`, cuyos paquetes no se resuelven en ese job. Errores y *warnings* hacen fallar la CI; los *infos* se muestran pero no la hacen fallar.
 - **android**: `flutter build apk --debug` (flavor `dev` por `default-flavor`).
-- **ios** (opcional, no bloquea): solo con *workflow_dispatch* (`ios=true`) o con la etiqueta `ci:ios` en un PR. **Hoy falla en un checkout limpio**: `ios/Runner.xcodeproj` referencia `ios/Runner/GoogleService-Info.plist` (configuración antigua de Firebase), que está en `.gitignore` y por tanto no existe en el runner. Está pendiente decidir si se elimina esa referencia o se aporta el fichero; `ios/` no se ha modificado.
+- **ios** (opcional, no bloquea): solo con *workflow_dispatch* (`ios=true`) o con la etiqueta `ci:ios` en un PR. Ya no depende de `ios/Runner/GoogleService-Info.plist`: se eliminó la referencia obsoleta de `ios/Runner.xcodeproj`, así que un checkout limpio compila sin ese fichero (que sigue en `.gitignore`). Sigue siendo opcional porque los runners de macOS son lentos y costosos.
 
 ---
 

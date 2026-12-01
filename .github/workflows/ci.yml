@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       ios:
-        description: Also run the optional iOS simulator build (currently fails, see the ios job)
+        description: Also run the optional iOS simulator build
         type: boolean
         default: false
 
@@ -218,12 +218,11 @@ jobs:
         run: flutter build apk --debug
 
   ios:
-    name: Build iOS simulator (optional, known to fail)
+    name: Build iOS simulator (optional)
     # Opt-in only: manual dispatch with ios=true, or a PR labelled `ci:ios`. Non-blocking.
-    # KNOWN FAILURE on a clean checkout: ios/Runner.xcodeproj/project.pbxproj still bundles
-    # Runner/GoogleService-Info.plist (legacy Firebase config), which is gitignored and therefore
-    # missing on the runner. Whether to drop that reference or provide the file is an open owner
-    # decision; ios/ is intentionally unchanged. With the file present the simulator build succeeds.
+    # The stale Runner/GoogleService-Info.plist reference was removed from
+    # ios/Runner.xcodeproj/project.pbxproj, so a clean checkout builds without that (gitignored)
+    # file. Kept opt-in and non-blocking because macOS runners are slow and costly.
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.ios) ||
       (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:ios'))
