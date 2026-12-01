@@ -45,7 +45,8 @@ class AuthRepository {
       if (userResult.isEmpty) {
         // Email already exists — return a generic success to prevent enumeration
         return {
-          'message': 'If this email is available, your account has been created. Check your email to continue.',
+          'message':
+              'If this email is available, your account has been created. Check your email to continue.',
         };
       }
 
@@ -71,7 +72,9 @@ class AuthRepository {
         parameters: {
           'user_id': userId,
           'full_name': fullName,
-          'username': username.isEmpty ? 'user_${userId.substring(0, 8)}' : username,
+          'username': username.isEmpty
+              ? 'user_${userId.substring(0, 8)}'
+              : username,
           'bio': bio,
           'fitness_goal': fitnessGoal,
           'activity_level': activityLevel,
@@ -82,7 +85,8 @@ class AuthRepository {
       );
 
       return {
-        'message': 'If this email is available, your account has been created. Check your email to continue.',
+        'message':
+            'If this email is available, your account has been created. Check your email to continue.',
       };
     });
   }
@@ -112,10 +116,9 @@ class AuthRepository {
     final lockedUntil = user[5] as DateTime?;
 
     if (!isActive) {
-      throw AuthException('Account is deactivated');
+      throw AuthException('Invalid email or password');
     }
 
-    // Check lockout — use generic message to avoid account enumeration
     if (lockedUntil != null && lockedUntil.isAfter(DateTime.now().toUtc())) {
       throw AuthException('Invalid email or password');
     }
@@ -128,7 +131,9 @@ class AuthRepository {
           'UPDATE users SET failed_login_attempts = @attempts, locked_until = @locked_until WHERE id = @id',
           parameters: {
             'attempts': newAttempts,
-            'locked_until': DateTime.now().toUtc().add(Duration(minutes: Env.loginLockoutMinutes)),
+            'locked_until': DateTime.now().toUtc().add(
+              Duration(minutes: Env.loginLockoutMinutes),
+            ),
             'id': userId,
           },
         );
@@ -158,7 +163,9 @@ class AuthRepository {
       parameters: {
         'user_id': userId,
         'token_hash': tokenHash,
-        'expires_at': DateTime.now().toUtc().add(Duration(days: Env.refreshTokenExpiryDays)),
+        'expires_at': DateTime.now().toUtc().add(
+          Duration(days: Env.refreshTokenExpiryDays),
+        ),
       },
     );
 
@@ -180,7 +187,7 @@ class AuthRepository {
     final tokenHash = sha256.convert(utf8.encode(refreshTokenValue)).toString();
 
     return _db.transaction((tx) async {
-      // SELECT ... FOR UPDATE to lock the row against concurrent refreshes
+      // Lock the token row to prevent concurrent rotation
       final result = await tx.execute(
         Sql.named(
           'SELECT id, revoked, expires_at FROM refresh_tokens '
@@ -198,7 +205,6 @@ class AuthRepository {
       final expiresAt = storedToken[2] as DateTime;
 
       if (isRevoked) {
-        // Potential token reuse — revoke all tokens for this user
         await tx.execute(
           Sql.named(
             'UPDATE refresh_tokens SET revoked = true WHERE user_id = @user_id',
@@ -263,7 +269,9 @@ class AuthRepository {
 
   Future<void> logout(String userId, {String? refreshTokenValue}) async {
     if (refreshTokenValue != null) {
-      final tokenHash = sha256.convert(utf8.encode(refreshTokenValue)).toString();
+      final tokenHash = sha256
+          .convert(utf8.encode(refreshTokenValue))
+          .toString();
       await _db.query(
         'UPDATE refresh_tokens SET revoked = true WHERE token_hash = @hash AND user_id = @user_id',
         parameters: {'hash': tokenHash, 'user_id': userId},

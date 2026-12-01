@@ -8,13 +8,15 @@ Future<Map<String, dynamic>> parseJsonBody(RequestContext context) async {
   try {
     return jsonDecode(body) as Map<String, dynamic>;
   } on FormatException {
-    throw const FormatException('Invalid JSON in request body');
+    throw const FormatException('Invalid JSON body');
   }
 }
 
 String? validateEmail(String? email) {
   if (email == null || email.isEmpty) return 'Email is required';
-  final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+  final emailRegex = RegExp(
+    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+  );
   if (!emailRegex.hasMatch(email)) return 'Invalid email format';
   return null;
 }
@@ -40,8 +42,14 @@ String? validateRequired(String? value, String fieldName) {
 }
 
 String sanitize(String input) {
-  return input
-      .trim()
-      .replaceAll(RegExp(r'<[^>]*>'), '')
-      .replaceAll('\x00', '');
+  final stripped = input.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll('\x00', '');
+  return stripped.trim();
+}
+
+int parsePaginationParam(String? value, {int defaultValue = 0, int max = 100}) {
+  if (value == null) return defaultValue;
+  final parsed = int.tryParse(value) ?? defaultValue;
+  if (parsed < 0) return 0;
+  if (parsed > max) return max;
+  return parsed;
 }

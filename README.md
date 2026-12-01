@@ -115,24 +115,23 @@ flutter run -t lib/main_dev.dart
 
 Para ejecutar la aplicación en modo desarrollo, **necesitas tener el backend ejecutándose localmente**.
 
-#### Obtener el Backend:
+#### Iniciar el Backend:
 ```bash
-# El backend está incluido en este mismo repositorio bajo backend/
 cd backend
 
-# 1. Inicia PostgreSQL
-podman compose up -d   # o: docker compose up -d
+# 1. Inicia PostgreSQL (Podman o Docker)
+podman compose up -d
 
 # 2. Configura variables de entorno
 cp .env.example .env
-# Edita .env — genera un JWT_SECRET: openssl rand -base64 64
+# Edita .env — genera JWT_SECRET: openssl rand -base64 64
 
 # 3. Instala dependencias e inicia el servidor
 dart pub get
 dart_frog dev
-
-# El backend por defecto corre en: http://localhost:8080
 ```
+
+Consulta `backend/README.md` para más detalles.
 
 #### URLs Configuradas:
 - **Desarrollo**: `http://localhost:8080` (Backend local requerido)
@@ -415,10 +414,9 @@ git commit -m "feat: nueva funcionalidad"
 Crea tu archivo `.env` basado en `.env.example`:
 
 ```bash
-# URL de API (cambia según el entorno)
-API_URL=http://localhost:8080              # Backend local (dev)
-# API_URL=https://api.tuapp.com/api       # Servidor remoto (prod)
-ENVIRONMENT=development                    # o: production
+# URLs de API
+DEV_API_URL=http://localhost:8080          # Backend local
+PROD_API_URL=https://api.tuapp.com/api     # Servidor remoto
 
 # Configuraciones de timeout
 DEV_TIMEOUT_SECONDS=30
@@ -696,7 +694,7 @@ Consulta el archivo `LICENSE` para más detalles.
 - **Proyecto**: [FitMotiv](https://github.com/GrullonDev/FitMotiv)
 
 ### Enlaces Relacionados:
-- 🔗 **Backend**: Included in this repo under `backend/`
+- 🔗 **Backend**: incluido en `backend/` (Dart Frog + PostgreSQL)
 - 📱 **App Store**: *Próximamente*
 - 🤖 **Google Play**: *Próximamente*
 

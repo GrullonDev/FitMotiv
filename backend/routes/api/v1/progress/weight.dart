@@ -1,10 +1,9 @@
+import 'package:backend/core/database/database.dart';
+import 'package:backend/core/middleware/auth_middleware.dart';
+import 'package:backend/core/utils/json_response.dart';
+import 'package:backend/core/utils/request_helpers.dart';
+import 'package:backend/features/progress/data/progress_repository.dart';
 import 'package:dart_frog/dart_frog.dart';
-
-import '../../../../lib/core/database/database.dart';
-import '../../../../lib/core/middleware/auth_middleware.dart';
-import '../../../../lib/core/utils/json_response.dart';
-import '../../../../lib/core/utils/request_helpers.dart';
-import '../../../../lib/features/progress/data/progress_repository.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   final authUser = context.read<AuthUser>();
@@ -14,13 +13,9 @@ Future<Response> onRequest(RequestContext context) async {
   switch (context.request.method) {
     case HttpMethod.get:
       final params = context.request.uri.queryParameters;
-      final limit = int.tryParse(params['limit'] ?? '') ?? 20;
-      final offset = int.tryParse(params['offset'] ?? '') ?? 0;
-      final entries = await repo.getWeightLog(
-        authUser.id,
-        limit: limit.clamp(1, 100),
-        offset: offset < 0 ? 0 : offset,
-      );
+      final limit = parsePaginationParam(params['limit'], defaultValue: 50, max: 100);
+      final offset = parsePaginationParam(params['offset']);
+      final entries = await repo.getWeightLog(authUser.id, limit: limit, offset: offset);
       return jsonOk(entries);
     case HttpMethod.post:
       return _logWeight(context, repo, authUser);

@@ -20,13 +20,9 @@ Future<void> ensureInitialized() async {
     Env.load();
 
     if (Env.jwtSecret == 'change-me-in-production') {
-      stderr.writeln(
-        '[FATAL] JWT_SECRET is set to the default value. '
-        'Generate a strong secret: openssl rand -base64 64',
-      );
       throw StateError(
         'JWT_SECRET must be set to a secure value. '
-        'Cannot start with default secret.',
+        'Generate one with: openssl rand -base64 64',
       );
     }
 
