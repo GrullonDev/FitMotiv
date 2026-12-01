@@ -139,7 +139,7 @@ Consulta `backend/README.md` para más detalles.
 #### ¿No tienes el backend?
 Si no puedes ejecutar el backend localmente:
 1. Contacta al administrador del proyecto para acceso
-2. O cambia `DEV_API_URL` en `.env` a una URL de testing disponible
+2. O cambia `API_URL` en `.env` a una URL de testing disponible
 3. Algunas funciones pueden no estar disponibles sin el backend
 
 ---
@@ -523,9 +523,9 @@ El proyecto utiliza un `.gitignore` avanzado que excluye automáticamente archiv
 #### "Failed host lookup: localhost"
 ```bash
 # Solución:
-1. Asegúrate de que el backend esté ejecutándose
+1. Asegúrate de que el backend esté ejecutándose (cd backend && dart_frog dev)
 2. Verifica que la URL en .env sea correcta
-3. En emulador Android, usa: 10.0.2.2:8000 en lugar de localhost:8000
+3. En emulador Android, usa: 10.0.2.2:8080 en lugar de localhost:8080
 ```
 
 #### "The Xcode project does not define custom schemes"
