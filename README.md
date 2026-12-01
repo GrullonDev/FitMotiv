@@ -116,7 +116,7 @@ La versión de Flutter está fijada en [`.fvmrc`](.fvmrc): **Flutter 3.50.0 → 
 brew tap leoafarias/fvm && brew install fvm     # o: dart pub global activate fvm
 fvm install                                     # instala la versión de .fvmrc
 fvm flutter --version                           # Flutter 3.50.0 • Dart 3.14.0
-fvm dart pub global activate dart_frog_cli      # CLI de Dart Frog (comando dart_frog)
+fvm dart pub global activate dart_frog_cli 1.2.14  # CLI de Dart Frog (comando dart_frog), misma versión que la CI
 ```
 
 > Ejecuta los comandos `fvm` **desde la raíz del repo**: fvm usa el `.fvmrc` del directorio actual.
@@ -134,7 +134,7 @@ scripts/dev_db.sh up         # status | down | reset
 ```
 
 `backend/docker-compose.yml` lee `backend/.env` para `DB_NAME`, `DB_USER`, `DB_PASSWORD` y `DB_PORT`, así que el contenedor y el backend siempre usan los mismos valores (BD `fitmotiv`, usuario `fitmotiv_user`, contraseña `fitmotiv_dev_password`, en `127.0.0.1:${DB_PORT}`, 5432 por defecto). Un valor vacío en `backend/.env` usa el mismo valor por defecto que el backend. Son credenciales solo para desarrollo local.
-Si ya tienes otro PostgreSQL en el puerto 5432, pon `DB_PORT=55433` (u otro libre) en `backend/.env`.
+Si ya tienes otro PostgreSQL en el puerto 5432, pon `DB_PORT=55433` (u otro libre) en `backend/.env`, o en la primera instalación ejecuta `DB_PORT=55433 ./setup_env.sh`: el script escribe ese puerto en `backend/.env` y arranca PostgreSQL en él. Si `backend/.env` ya existe con otro `DB_PORT`, el script se detiene sin modificarlo.
 
 > En macOS/Windows Podman necesita su VM: `podman machine init` (una vez) y `podman machine start`.
 > `podman compose` delega en `podman-compose` o `docker-compose`; si no tienes ninguno, usa `scripts/dev_db.sh`.
@@ -231,7 +231,7 @@ TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=5432 TEST_DB_NAME=fitmotiv_it TEST_DB_USER=f
 La CI de GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) ejecuta los mismos pasos:
 
 - **backend**: Dart 3.14.0, contenedor `postgres:16`, `dart format`, `dart analyze`, `dart test` (con los tests de integración contra una BD desechable) y un *smoke test* del servidor compilado (`/api/v1/health`, endpoints con seeds y tabla `_migrations`).
-- **flutter**: versión leída de `.fvmrc`, `dart format lib test`, `flutter analyze --no-fatal-infos lib test` y `flutter test`. El análisis se limita a `lib` y `test` porque la raíz también contiene `backend/`, cuyos paquetes no se resuelven en ese job. Errores y *warnings* hacen fallar la CI; los *infos* no (ahora mismo hay 2 avisos `deprecated_member_use` en el código generado `lib/l10n/app_localizations.dart`).
+- **flutter**: versión leída de `.fvmrc`, `dart format lib test`, `flutter analyze --no-fatal-infos lib test` y `flutter test`. El análisis se limita a `lib` y `test` porque la raíz también contiene `backend/`, cuyos paquetes no se resuelven en ese job. Errores y *warnings* hacen fallar la CI; los *infos* se muestran pero no la hacen fallar.
 - **android**: `flutter build apk --debug` (flavor `dev` por `default-flavor`).
 - **ios** (opcional, no bloquea): solo con *workflow_dispatch* (`ios=true`) o con la etiqueta `ci:ios` en un PR. **Hoy falla en un checkout limpio**: `ios/Runner.xcodeproj` referencia `ios/Runner/GoogleService-Info.plist` (configuración antigua de Firebase), que está en `.gitignore` y por tanto no existe en el runner. Está pendiente decidir si se elimina esa referencia o se aporta el fichero; `ios/` no se ha modificado.
 
@@ -370,7 +370,7 @@ Ver **[Configuración Inicial](#configuración-inicial)** arriba: es la única g
 ### Requisitos
 - **FVM** (Flutter Version Manager); instala la versión fijada en `.fvmrc` (**Flutter 3.50.0 / Dart 3.14.0**)
 - **Podman** (preferido) o **Docker** para PostgreSQL 16
-- **Dart Frog CLI**: `fvm dart pub global activate dart_frog_cli`
+- **Dart Frog CLI** 1.2.14 (la versión de la CI): `fvm dart pub global activate dart_frog_cli 1.2.14`
 - Android: Android SDK + JDK 21 + un emulador (AVD). iOS: macOS + Xcode + simulador.
 
 ---

@@ -170,7 +170,7 @@ if [[ "$TARGET" == all || "$TARGET" == backend ]]; then
     if command -v dart_frog >/dev/null 2>&1; then
       step "backend: build + health smoke (port $SMOKE_PORT)" backend_smoke
     else
-      skip "backend: smoke" "dart_frog CLI missing: dart pub global activate dart_frog_cli"
+      skip "backend: smoke" "dart_frog CLI missing: dart pub global activate dart_frog_cli 1.2.14"
     fi
   fi
 fi

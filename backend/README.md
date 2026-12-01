@@ -6,7 +6,7 @@ REST API for the FitMotiv fitness app, built with [Dart Frog](https://dart-frog.
 
 - Dart SDK >= 3.8.1
 - [Podman](https://podman.io) & `podman compose` (for PostgreSQL). Docker/Docker Compose also works.
-- [Dart Frog CLI](https://dart-frog.dev): `dart pub global activate dart_frog_cli`
+- [Dart Frog CLI](https://dart-frog.dev) 1.2.14 (the version CI uses): `dart pub global activate dart_frog_cli 1.2.14`
 
 ## Quick Start
 

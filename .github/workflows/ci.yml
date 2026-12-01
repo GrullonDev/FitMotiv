@@ -188,8 +188,7 @@ jobs:
 
       - name: Analyze
         # Scoped to the client: the repo root also contains backend/, whose packages are not
-        # resolved in this job. Errors and warnings are fatal; infos are not (the generated
-        # lib/l10n/app_localizations.dart currently has 2 deprecated_member_use infos).
+        # resolved in this job. Errors and warnings are fatal; infos are reported but not fatal.
         run: flutter analyze --no-fatal-infos lib test
 
       - name: Test
