@@ -31,14 +31,16 @@ class WorkoutProvider extends ChangeNotifier implements UserScoped {
   }
 
   Future<void> load({String? category}) async {
-    final generation = _generation;
+    // Each load (and sign-out) starts a new generation, so a slower earlier
+    // response can never overwrite a later category selection.
+    final generation = ++_generation;
     _category = category;
     _isLoading = true;
     _error = null;
     notifyListeners();
     try {
       final workouts = await _repository.getWorkouts(category: category);
-      // Discard results of a load started before sign-out (or superseded).
+      // Discard results of a load superseded by a later load or sign-out.
       if (generation != _generation) return;
       _workouts = workouts;
       if (category == null) {

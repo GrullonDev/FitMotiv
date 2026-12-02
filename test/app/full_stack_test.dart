@@ -398,6 +398,8 @@ void main() {
     expect(s.refreshCalls, 1);
     expect(h.expiredNotifications, 0);
     expect(find.text('2 of 8 glasses'), findsOneWidget);
+    // The progress snapshot sits below the hydration card on Home.
+    await t.scrollUntilVisible(find.text('170.0 lbs'), 200);
     expect(find.text('170.0 lbs'), findsWidgets);
   });
 

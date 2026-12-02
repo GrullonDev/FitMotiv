@@ -1,6 +1,7 @@
 import 'package:fit_motiv/core/widgets/state_views.dart';
 import 'package:fit_motiv/features/routines/domain/workout.dart';
 import 'package:fit_motiv/features/routines/presentation/workout_player_screen.dart';
+import 'package:fit_motiv/features/routines/presentation/workout_labels.dart';
 import 'package:fit_motiv/features/routines/presentation/workout_provider.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,7 +83,11 @@ class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
                           ),
                         ),
                         if (workout.difficulty.isNotEmpty)
-                          Chip(label: Text(workout.difficulty)),
+                          Chip(
+                            label: Text(
+                              difficultyLabel(l10n, workout.difficulty),
+                            ),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 16),

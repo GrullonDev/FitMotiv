@@ -202,5 +202,79 @@
       }
     }
   },
-  "savedSuccessfully": "Saved"
+  "savedSuccessfully": "Saved",
+  "routinesSubtitle": "Find a workout that fits your day",
+  "searchWorkouts": "Search workouts",
+  "clearSearch": "Clear search",
+  "clearFilters": "Clear filters",
+  "filterByCategory": "Category",
+  "filterByLevel": "Level",
+  "anyLevel": "Any level",
+  "workoutsFound": "{count, plural, =1{1 workout} other{{count} workouts}}",
+  "@workoutsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSearchResults": "No workouts match your search",
+  "noSearchResultsHint": "Try another word or clear the filters.",
+  "difficultyBeginner": "Beginner",
+  "difficultyIntermediate": "Intermediate",
+  "difficultyAdvanced": "Advanced",
+  "categoryCardio": "Cardio",
+  "categoryStrength": "Strength",
+  "categoryFlexibility": "Flexibility",
+  "categoryFullBody": "Full body",
+  "categoryCore": "Core",
+  "noEquipment": "No equipment",
+  "seeAll": "See all",
+  "todaySection": "Today",
+  "progressSubtitle": "Your history, weight and goals",
+  "thisWeek": "This week",
+  "workoutsThisWeek": "Workouts this week",
+  "goalsCompleted": "Goals completed",
+  "goalsCompletedOf": "{done} of {total}",
+  "@goalsCompletedOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "weekDayActive": "{day}: workout done",
+  "@weekDayActive": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekDayInactive": "{day}: no workout",
+  "@weekDayInactive": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekSummary": "{sessions, plural, =0{No workouts yet this week. Today is a good day to start.} =1{1 workout · {minutes} active min} other{{sessions} workouts · {minutes} active min}}",
+  "@weekSummary": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "totalSessions": "Total sessions",
+  "@totalSessions": {
+    "description": "Progress stat: number of logged workout sessions"
+  }
 }

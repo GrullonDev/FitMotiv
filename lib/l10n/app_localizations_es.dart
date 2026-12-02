@@ -366,4 +366,118 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get savedSuccessfully => 'Guardado';
+
+  @override
+  String get routinesSubtitle => 'Encuentra un entrenamiento para tu día';
+
+  @override
+  String get searchWorkouts => 'Buscar entrenamientos';
+
+  @override
+  String get clearSearch => 'Borrar búsqueda';
+
+  @override
+  String get clearFilters => 'Quitar filtros';
+
+  @override
+  String get filterByCategory => 'Categoría';
+
+  @override
+  String get filterByLevel => 'Nivel';
+
+  @override
+  String get anyLevel => 'Cualquier nivel';
+
+  @override
+  String workoutsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entrenamientos',
+      one: '1 entrenamiento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noSearchResults => 'Ningún entrenamiento coincide con tu búsqueda';
+
+  @override
+  String get noSearchResultsHint =>
+      'Prueba con otra palabra o quita los filtros.';
+
+  @override
+  String get difficultyBeginner => 'Principiante';
+
+  @override
+  String get difficultyIntermediate => 'Intermedio';
+
+  @override
+  String get difficultyAdvanced => 'Avanzado';
+
+  @override
+  String get categoryCardio => 'Cardio';
+
+  @override
+  String get categoryStrength => 'Fuerza';
+
+  @override
+  String get categoryFlexibility => 'Flexibilidad';
+
+  @override
+  String get categoryFullBody => 'Cuerpo completo';
+
+  @override
+  String get categoryCore => 'Abdomen';
+
+  @override
+  String get noEquipment => 'Sin equipo';
+
+  @override
+  String get seeAll => 'Ver todo';
+
+  @override
+  String get todaySection => 'Hoy';
+
+  @override
+  String get progressSubtitle => 'Tu historial, peso y metas';
+
+  @override
+  String get thisWeek => 'Esta semana';
+
+  @override
+  String get workoutsThisWeek => 'Sesiones esta semana';
+
+  @override
+  String get goalsCompleted => 'Metas cumplidas';
+
+  @override
+  String goalsCompletedOf(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String weekDayActive(String day) {
+    return '$day: entrenamiento hecho';
+  }
+
+  @override
+  String weekDayInactive(String day) {
+    return '$day: sin entrenamiento';
+  }
+
+  @override
+  String weekSummary(int sessions, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sessions,
+      locale: localeName,
+      other: '$sessions entrenamientos · $minutes min activos',
+      one: '1 entrenamiento · $minutes min activos',
+      zero: 'Aún no entrenas esta semana. Hoy es un buen día para empezar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get totalSessions => 'Sesiones totales';
 }

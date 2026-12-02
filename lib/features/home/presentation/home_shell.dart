@@ -24,38 +24,51 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final pages = [
-      DashboardScreen(onOpenRoutines: () => _select(1)),
+      DashboardScreen(
+        onOpenRoutines: () => _select(1),
+        onOpenProgress: () => _select(2),
+      ),
       const RoutinesScreen(),
       const ProgressScreen(),
       const ProfileScreen(),
     ];
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _select,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l10n.home,
+      bottomNavigationBar: DecoratedBox(
+        // Top rule so the bar stays distinct from content in both themes.
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.directions_run_outlined),
-            selectedIcon: const Icon(Icons.directions_run),
-            label: l10n.routines,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.trending_up_outlined),
-            selectedIcon: const Icon(Icons.trending_up),
-            label: l10n.progress,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: l10n.profile,
-          ),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: _select,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: l10n.home,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.directions_run_outlined),
+              selectedIcon: const Icon(Icons.directions_run),
+              label: l10n.routines,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.trending_up_outlined),
+              selectedIcon: const Icon(Icons.trending_up),
+              label: l10n.progress,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: l10n.profile,
+            ),
+          ],
+        ),
       ),
     );
   }

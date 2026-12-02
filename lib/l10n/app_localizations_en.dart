@@ -364,4 +364,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedSuccessfully => 'Saved';
+
+  @override
+  String get routinesSubtitle => 'Find a workout that fits your day';
+
+  @override
+  String get searchWorkouts => 'Search workouts';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get filterByCategory => 'Category';
+
+  @override
+  String get filterByLevel => 'Level';
+
+  @override
+  String get anyLevel => 'Any level';
+
+  @override
+  String workoutsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts',
+      one: '1 workout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noSearchResults => 'No workouts match your search';
+
+  @override
+  String get noSearchResultsHint => 'Try another word or clear the filters.';
+
+  @override
+  String get difficultyBeginner => 'Beginner';
+
+  @override
+  String get difficultyIntermediate => 'Intermediate';
+
+  @override
+  String get difficultyAdvanced => 'Advanced';
+
+  @override
+  String get categoryCardio => 'Cardio';
+
+  @override
+  String get categoryStrength => 'Strength';
+
+  @override
+  String get categoryFlexibility => 'Flexibility';
+
+  @override
+  String get categoryFullBody => 'Full body';
+
+  @override
+  String get categoryCore => 'Core';
+
+  @override
+  String get noEquipment => 'No equipment';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get todaySection => 'Today';
+
+  @override
+  String get progressSubtitle => 'Your history, weight and goals';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get workoutsThisWeek => 'Workouts this week';
+
+  @override
+  String get goalsCompleted => 'Goals completed';
+
+  @override
+  String goalsCompletedOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String weekDayActive(String day) {
+    return '$day: workout done';
+  }
+
+  @override
+  String weekDayInactive(String day) {
+    return '$day: no workout';
+  }
+
+  @override
+  String weekSummary(int sessions, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sessions,
+      locale: localeName,
+      other: '$sessions workouts · $minutes active min',
+      one: '1 workout · $minutes active min',
+      zero: 'No workouts yet this week. Today is a good day to start.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get totalSessions => 'Total sessions';
 }

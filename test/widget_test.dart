@@ -37,13 +37,16 @@ void main() {
     expect(find.text('Hello, Ana!'), findsOneWidget);
     expect(find.text('3 of 8 glasses'), findsOneWidget);
     expect(find.text('Morning Cardio'), findsOneWidget);
-    expect(find.text('160.5 lbs'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('water_add')));
     await tester.pumpAndSettle();
     expect(find.text('4 of 8 glasses'), findsOneWidget);
     expect(app.water.glasses, 4);
+
+    // The progress snapshot sits below the hydration card on Home.
+    await tester.scrollUntilVisible(find.text('160.5 lbs'), 200);
+    expect(find.text('160.5 lbs'), findsOneWidget);
   });
 
   testWidgets('unreachable API keeps tokens and offers retry', (tester) async {
