@@ -2,23 +2,17 @@ import 'package:dart_frog/dart_frog.dart';
 
 import '../../../../lib/core/database/database.dart';
 import '../../../../lib/core/utils/json_response.dart';
+import '../../../../lib/core/utils/request_helpers.dart';
 import '../../../../lib/features/workouts/data/workouts_repository.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   if (context.request.method != HttpMethod.get) return methodNotAllowed();
 
-  final db = context.read<Database>();
-  final repo = WorkoutsRepository(db);
   final params = context.request.uri.queryParameters;
-
-  final limit = int.tryParse(params['limit'] ?? '') ?? 20;
-  final offset = int.tryParse(params['offset'] ?? '') ?? 0;
-
-  final workouts = await repo.getWorkouts(
-    category: params['category'],
-    limit: limit.clamp(1, 100),
-    offset: offset < 0 ? 0 : offset,
+  final pagination = Pagination.fromQuery(params);
+  final rows = await WorkoutsRepository(context.read<Database>()).getWorkouts(
+    pagination: pagination,
+    category: readQueryString(params, 'category'),
   );
-
-  return jsonOk(workouts);
+  return jsonPaginated(rows, pagination);
 }

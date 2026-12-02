@@ -1,0 +1,243 @@
+# FitMotiv CI
+#
+# Mirrors scripts/ci_local.sh. Run the same checks locally with:
+#   scripts/ci_local.sh all --smoke --android
+#
+# Toolchain: Flutter version comes from .fvmrc (3.50.0 -> Dart 3.14.0). The backend job pins
+# the same Dart version (satisfies backend/pubspec.yaml `sdk: ^3.11.0`). Keep DART_VERSION in
+# sync with the Dart bundled by the Flutter version in .fvmrc.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    # `labeled` lets adding the `ci:ios` label start the optional iOS job without a new push.
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: Also run the optional iOS simulator build
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Action majors (checkout/cache/setup-java @v4, setup-dart @v1, flutter-action @v2) are the
+# known-good majors at the time of writing; bump them deliberately after checking release notes.
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DART_VERSION: "3.14.0"
+  DART_FROG_CLI_VERSION: "1.2.14"
+
+jobs:
+  backend:
+    name: Backend (Dart Frog + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fitmotiv_test
+          POSTGRES_USER: fitmotiv_test
+          POSTGRES_PASSWORD: fitmotiv_test_pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U fitmotiv_test -d fitmotiv_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Same variable names the backend reads (backend/lib/core/config/env.dart).
+      # TEST-ONLY throwaway credentials for the ephemeral service container; not real secrets.
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_NAME: fitmotiv_test
+      DB_USER: fitmotiv_test
+      DB_PASSWORD: fitmotiv_test_pw
+      ACCESS_TOKEN_EXPIRY_MINUTES: "15"
+      REFRESH_TOKEN_EXPIRY_DAYS: "30"
+      # DB integration tests (backend/test/integration) run only when TEST_DB_NAME is set.
+      # They DROP and recreate the public schema, so they get their own disposable database
+      # (fitmotiv_it), separate from the one the smoke test migrates and seeds.
+      TEST_DB_HOST: localhost
+      TEST_DB_PORT: "5432"
+      TEST_DB_NAME: fitmotiv_it
+      TEST_DB_USER: fitmotiv_test
+      TEST_DB_PASSWORD: fitmotiv_test_pw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ env.DART_VERSION }}
+
+      - name: Generate per-run JWT secret (test-only)
+        # Throwaway value generated per run, never stored in the repo. The backend refuses
+        # empty, placeholder or short (< 32 chars) secrets.
+        run: |
+          secret="$(openssl rand -base64 64 | tr -d '\n')"
+          echo "::add-mask::$secret"
+          echo "JWT_SECRET=$secret" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-backend-${{ runner.os }}-${{ env.DART_VERSION }}-${{ hashFiles('backend/pubspec.yaml', 'backend/pubspec.lock') }}
+          restore-keys: pub-backend-${{ runner.os }}-${{ env.DART_VERSION }}-
+
+      - name: dart pub get
+        run: dart pub get
+
+      - name: Format check
+        # Tracked sources only (excludes generated build/ and .dart_frog/), same as scripts/ci_local.sh.
+        run: git ls-files -z -- '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
+
+      - name: Analyze
+        # Fails on errors and warnings (infos are reported but not fatal).
+        run: dart analyze
+
+      - name: Create integration-test database
+        run: PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -c "CREATE DATABASE $TEST_DB_NAME OWNER $TEST_DB_USER"
+
+      - name: Test
+        run: dart test
+
+      - name: Build server
+        run: |
+          dart pub global activate dart_frog_cli "$DART_FROG_CLI_VERSION"
+          # tool/build.sh = dart_frog build + removes build/.env and excludes .env from build/.dockerignore.
+          ./tool/build.sh
+          cd build && dart pub get
+
+      - name: Smoke test (migrations + seeds on a clean DB)
+        # Migrations and seeds run at server startup. /api/v1/health alone is NOT enough
+        # (it only runs SELECT 1), so we also require seeded public endpoints to answer 200
+        # and check the _migrations table. All config comes from the process env (build/ has no .env);
+        # PORT=8080 and no HOST -> the built server listens on all interfaces, port 8080.
+        working-directory: backend/build
+        env:
+          PORT: "8080"
+        run: |
+          set +e  # collect all results; fail explicitly at the end (server.log is printed by the next step)
+          dart bin/server.dart > server.log 2>&1 &
+          pid=$!
+          ok=1
+          for _ in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:8080/api/v1/health; then ok=0; echo; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if [ "$ok" -eq 0 ]; then
+            for path in /api/v1/quotes/random /api/v1/workouts; do
+              code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path" || true)"
+              echo "GET $path -> $code"
+              [ "$code" = "200" ] || ok=1
+            done
+          fi
+          kill "$pid" 2>/dev/null || true
+          echo "--- applied migrations ---"
+          PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -Atc 'SELECT version, name FROM _migrations ORDER BY version' || ok=1
+          applied="$(PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -Atc 'SELECT count(*) FROM _migrations' || echo 0)"
+          [ "$applied" -gt 0 ] || { echo "no migrations were applied"; ok=1; }
+          exit "$ok"
+
+      - name: Server log (on failure)
+        if: failure()
+        working-directory: backend
+        run: cat build/server.log 2>/dev/null || echo "no server log (server did not start)"
+
+  flutter:
+    name: Flutter (format, analyze, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      flutter-version: ${{ steps.fvm.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read Flutter version from .fvmrc
+        id: fvm
+        run: echo "version=$(jq -r '.flutter' .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          cache: true
+
+      - name: Toolchain
+        run: flutter --version
+
+      - name: flutter pub get
+        # Also runs gen-l10n because pubspec.yaml has `generate: true`.
+        run: flutter pub get
+
+      - name: Format check
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        # Scoped to the client: the repo root also contains backend/, whose packages are not
+        # resolved in this job. Errors and warnings are fatal; infos are reported but not fatal.
+        run: flutter analyze --no-fatal-infos lib test
+
+      - name: Test
+        run: flutter test
+
+  android:
+    name: Build Android (debug APK, dev flavor)
+    runs-on: ubuntu-latest
+    needs: flutter
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ needs.flutter.outputs.flutter-version }}
+          cache: true
+
+      - name: flutter build apk
+        # pubspec.yaml sets `default-flavor: dev`, so this builds the dev flavor (app-dev-debug.apk).
+        run: flutter build apk --debug
+
+  ios:
+    name: Build iOS simulator (optional)
+    # Opt-in only: manual dispatch with ios=true, or a PR labelled `ci:ios`. Non-blocking.
+    # The stale Runner/GoogleService-Info.plist reference was removed from
+    # ios/Runner.xcodeproj/project.pbxproj, so a clean checkout builds without that (gitignored)
+    # file. Kept opt-in and non-blocking because macOS runners are slow and costly.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.ios) ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:ios'))
+    runs-on: macos-latest
+    needs: flutter
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ needs.flutter.outputs.flutter-version }}
+          cache: true
+
+      - name: flutter build ios --simulator
+        run: flutter build ios --simulator --debug --no-codesign

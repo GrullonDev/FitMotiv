@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -97,6 +98,648 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
   ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FitMotiv'**
+  String get appTitle;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Fitness Journey'**
+  String get appTagline;
+
+  /// No description provided for @devEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'DEV environment'**
+  String get devEnvironment;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to respond. Please try again.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Please try again later.'**
+  String get errorServer;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is not configured: API_URL is missing in this build.'**
+  String get errorNotConfigured;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please wait a moment and try again.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @sessionCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify your session.'**
+  String get sessionCheckFailed;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get signInAgain;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get signUp;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
+
+  /// No description provided for @usernameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Username (optional)'**
+  String get usernameOptional;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get noAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get haveAccount;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue your training.'**
+  String get loginSubtitle;
+
+  /// No description provided for @createYourAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Your Account'**
+  String get createYourAccount;
+
+  /// No description provided for @joinFitMotivSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join FitMotiv and start your fitness journey today'**
+  String get joinFitMotivSubtitle;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get fieldRequired;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get invalidEmail;
+
+  /// No description provided for @passwordRules.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters, including an uppercase letter, a lowercase letter and a number.'**
+  String get passwordRules;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @accountCreatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. You can sign in now.'**
+  String get accountCreatedMessage;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to log out?'**
+  String get logoutConfirm;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @routines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get routines;
+
+  /// No description provided for @progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progress;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}!'**
+  String greeting(String name);
+
+  /// No description provided for @quoteOfflineFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline quote (server unavailable)'**
+  String get quoteOfflineFallback;
+
+  /// No description provided for @quoteOfTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote of the Day'**
+  String get quoteOfTheDay;
+
+  /// No description provided for @workoutOfTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout of the Day'**
+  String get workoutOfTheDay;
+
+  /// No description provided for @noWorkoutOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No workout of the day yet'**
+  String get noWorkoutOfDay;
+
+  /// No description provided for @yourProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get yourProgress;
+
+  /// No description provided for @latestWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest weight'**
+  String get latestWeight;
+
+  /// No description provided for @workoutsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get workoutsCompleted;
+
+  /// No description provided for @activeGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Active goals'**
+  String get activeGoals;
+
+  /// No description provided for @viewWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'View workout'**
+  String get viewWorkout;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
+  /// No description provided for @waterTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Tracker'**
+  String get waterTracker;
+
+  /// No description provided for @waterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {target} glasses'**
+  String waterCount(int count, int target);
+
+  /// No description provided for @waterReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached! Stay hydrated.'**
+  String get waterReached;
+
+  /// No description provided for @addGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a glass'**
+  String get addGlass;
+
+  /// No description provided for @removeGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a glass'**
+  String get removeGlass;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @noRoutinesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines yet'**
+  String get noRoutinesYet;
+
+  /// No description provided for @noWorkoutsInCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts in this category'**
+  String get noWorkoutsInCategory;
+
+  /// No description provided for @exercisesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} exercises'**
+  String exercisesCount(int count);
+
+  /// No description provided for @startWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Workout'**
+  String get startWorkout;
+
+  /// No description provided for @noExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'This workout has no exercises yet.'**
+  String get noExercises;
+
+  /// No description provided for @repsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reps'**
+  String repsCount(int count);
+
+  /// No description provided for @secondsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String secondsCount(int count);
+
+  /// No description provided for @rest.
+  ///
+  /// In en, this message translates to:
+  /// **'REST'**
+  String get rest;
+
+  /// No description provided for @nextExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}'**
+  String nextExercise(String name);
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @skipRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip rest'**
+  String get skipRest;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @quitWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Workout?'**
+  String get quitWorkout;
+
+  /// No description provided for @quitWorkoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress for this session will be lost.'**
+  String get quitWorkoutConfirm;
+
+  /// No description provided for @quit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get quit;
+
+  /// No description provided for @workoutCompletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout completed successfully!'**
+  String get workoutCompletedMsg;
+
+  /// No description provided for @savingSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving session...'**
+  String get savingSession;
+
+  /// No description provided for @sessionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Session saved to your progress.'**
+  String get sessionSaved;
+
+  /// No description provided for @sessionSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be saved.'**
+  String get sessionSaveFailed;
+
+  /// No description provided for @estimatedCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'~{count} kcal (estimated)'**
+  String estimatedCalories(int count);
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get weight;
+
+  /// No description provided for @goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goals;
+
+  /// No description provided for @sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get sessions;
+
+  /// No description provided for @registerWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Weight'**
+  String get registerWeight;
+
+  /// No description provided for @weightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 160.5'**
+  String get weightHint;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get notesOptional;
+
+  /// No description provided for @invalidPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than 0'**
+  String get invalidPositiveNumber;
+
+  /// No description provided for @noWeightRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No weight records'**
+  String get noWeightRecords;
+
+  /// No description provided for @startMonitoringWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Start monitoring your weight to see progress.'**
+  String get startMonitoringWeight;
+
+  /// No description provided for @weightUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'lbs'**
+  String get weightUnit;
+
+  /// No description provided for @weightWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} lbs'**
+  String weightWithUnit(String weight);
+
+  /// No description provided for @weightChangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} lbs since previous entry'**
+  String weightChangeLabel(String change);
+
+  /// No description provided for @newGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'New Goal'**
+  String get newGoal;
+
+  /// No description provided for @goalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get goalTitle;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @targetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Target value'**
+  String get targetValue;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @noGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals'**
+  String get noGoals;
+
+  /// No description provided for @setGoalsToMeasureProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Set goals to measure your progress.'**
+  String get setGoalsToMeasureProgress;
+
+  /// No description provided for @goalProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {target} {unit}'**
+  String goalProgress(String current, String target, String unit);
+
+  /// No description provided for @noSessionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions yet'**
+  String get noSessionsYet;
+
+  /// No description provided for @completeWorkoutToSeeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a workout to see your history.'**
+  String get completeWorkoutToSeeHistory;
+
+  /// No description provided for @sessionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min · {calories} kcal'**
+  String sessionSummary(int minutes, int calories);
+
+  /// No description provided for @savedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedSuccessfully;
 }
 
 class _AppLocalizationsDelegate

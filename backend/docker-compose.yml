@@ -1,16 +1,38 @@
+# Local PostgreSQL for the FitMotiv backend.
+#
+# Works with `podman compose` (preferred) and `docker compose`.
+# Run from the backend/ directory. Both tools read backend/.env automatically
+# for ${VAR} interpolation, so the container and the Dart Frog server share
+# the same DB_NAME / DB_USER / DB_PASSWORD / DB_PORT values.
+#
+# If port 5432 is already used on your machine (e.g. a Homebrew PostgreSQL),
+# set DB_PORT=55433 (or any free port) in backend/.env. Nothing else changes.
+#
+# Defaults match the backend Env defaults (fitmotiv / fitmotiv_user / fitmotiv_dev_password);
+# an empty value in backend/.env also falls back to the default, as in the backend.
+# These are local-development values only.
+#
+# No compose provider installed? Use ../scripts/dev_db.sh, which falls back
+# to an equivalent `podman run` / `docker run`.
 services:
   postgres:
-    image: postgres:16-alpine
+    image: docker.io/library/postgres:16-alpine
     container_name: fitmotiv-db
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     environment:
-      POSTGRES_DB: fitmotiv
-      POSTGRES_USER: fitmotiv_user
-      POSTGRES_PASSWORD: fitmotiv_dev_password
+      POSTGRES_DB: ${DB_NAME:-fitmotiv}
+      POSTGRES_USER: ${DB_USER:-fitmotiv_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fitmotiv_dev_password}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # TCP (-h 127.0.0.1): the first-start init server only listens on the unix socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   pgdata:

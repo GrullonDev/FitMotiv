@@ -9,26 +9,23 @@ Future<Response> onRequest(RequestContext context) async {
   if (context.request.method != HttpMethod.post) return methodNotAllowed();
 
   final body = await parseJsonBody(context);
-  final db = context.read<Database>();
-  final authRepo = AuthRepository(db);
+  final email = readString(body, 'email', maxLength: 254);
+  final password = body['password'];
 
-  final email = body['email'] as String?;
-  final password = body['password'] as String?;
-
-  if (email == null || email.isEmpty) return jsonError('Email is required');
-  if (password == null || password.isEmpty) {
-    return jsonError('Password is required');
+  if (email == null || email.isEmpty) {
+    throw BadRequestException('Email is required', field: 'email');
+  }
+  if (password is! String || password.isEmpty) {
+    throw BadRequestException('Password is required', field: 'password');
   }
 
   try {
-    final result = await authRepo.login(
-      email: sanitize(email),
+    final result = await AuthRepository(context.read<Database>()).login(
+      email: email,
       password: password,
     );
     return jsonOk(result);
   } on AuthException catch (e) {
     return jsonUnauthorized(e.message);
-  } catch (e) {
-    return jsonError('Login failed', statusCode: 500);
   }
 }

@@ -9,6 +9,25 @@ class AuthUser {
   final String email;
 }
 
+/// Extracts an authenticated user from a valid *access* token, or null.
+AuthUser? _authUserFrom(RequestContext context) {
+  final payload = _verifiedPayload(context);
+  if (payload == null || payload['type'] != 'access') return null;
+  final userId = payload['sub'];
+  final email = payload['email'];
+  if (userId is! String || email is! String) return null;
+  return AuthUser(id: userId, email: email);
+}
+
+Map<String, dynamic>? _verifiedPayload(RequestContext context) {
+  final authHeader = context.request.headers['authorization'];
+  if (authHeader == null || !authHeader.startsWith('Bearer ')) return null;
+  final token = authHeader.substring(7).trim();
+  if (token.isEmpty) return null;
+  return JwtService.verifyToken(token);
+}
+
+/// Requires a valid access token; provides [AuthUser] to handlers.
 Middleware authMiddleware() {
   return (handler) {
     return (context) async {
@@ -17,48 +36,32 @@ Middleware authMiddleware() {
         return jsonUnauthorized('Missing or invalid authorization header');
       }
 
-      final token = authHeader.substring(7);
-      final payload = JwtService.verifyToken(token);
-
+      final payload = _verifiedPayload(context);
       if (payload == null) {
         return jsonUnauthorized('Invalid or expired token');
       }
-
-      final tokenType = payload['type'] as String?;
-      if (tokenType != 'access') {
+      if (payload['type'] != 'access') {
         return jsonUnauthorized('Invalid token type');
       }
 
-      final userId = payload['sub'] as String?;
-      final email = payload['email'] as String?;
-
-      if (userId == null || email == null) {
+      final authUser = _authUserFrom(context);
+      if (authUser == null) {
         return jsonUnauthorized('Invalid token payload');
       }
 
-      final authUser = AuthUser(id: userId, email: email);
-      final updatedContext = context.provide<AuthUser>(() => authUser);
-      return handler(updatedContext);
+      return handler(context.provide<AuthUser>(() => authUser));
     };
   };
 }
 
+/// Provides [AuthUser] when a valid access token is present; otherwise the
+/// request continues anonymously.
 Middleware optionalAuthMiddleware() {
   return (handler) {
     return (context) async {
-      final authHeader = context.request.headers['authorization'];
-      if (authHeader != null && authHeader.startsWith('Bearer ')) {
-        final token = authHeader.substring(7);
-        final payload = JwtService.verifyToken(token);
-        if (payload != null) {
-          final userId = payload['sub'] as String?;
-          final email = payload['email'] as String?;
-          if (userId != null && email != null) {
-            final authUser = AuthUser(id: userId, email: email);
-            final updatedContext = context.provide<AuthUser>(() => authUser);
-            return handler(updatedContext);
-          }
-        }
+      final authUser = _authUserFrom(context);
+      if (authUser != null) {
+        return handler(context.provide<AuthUser>(() => authUser));
       }
       return handler(context);
     };

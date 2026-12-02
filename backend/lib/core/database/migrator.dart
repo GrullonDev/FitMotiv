@@ -25,7 +25,9 @@ class Migrator {
         '[Migrator] Applying migration ${migration.version}: ${migration.name}',
       );
       await _db.transaction((tx) async {
-        await tx.execute(migration.sql);
+        // Migrations contain several statements, which PostgreSQL only
+        // accepts via the simple query protocol (not prepared statements).
+        await tx.execute(migration.sql, queryMode: QueryMode.simple);
         await tx.execute(
           Sql.named(
             'INSERT INTO _migrations (version, name) VALUES (@version, @name)',

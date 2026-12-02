@@ -1,4 +1,5 @@
 import '../../../core/database/database.dart';
+import '../../../core/utils/request_helpers.dart' show Pagination;
 
 class NutritionRepository {
   NutritionRepository(this._db);
@@ -7,8 +8,7 @@ class NutritionRepository {
   // --- Meal Plans ---
 
   Future<List<Map<String, dynamic>>> getMealPlans({
-    int limit = 20,
-    int offset = 0,
+    required Pagination pagination,
   }) async {
     final result = await _db.query(
       '''
@@ -16,10 +16,13 @@ class NutritionRepository {
              image_url, is_recommended, created_at
       FROM meal_plans
       WHERE is_public = true
-      ORDER BY is_recommended DESC, created_at DESC
+      ORDER BY is_recommended DESC, created_at DESC, id DESC
       LIMIT @limit OFFSET @offset
       ''',
-      parameters: {'limit': limit, 'offset': offset},
+      parameters: {
+        'limit': pagination.fetchLimit,
+        'offset': pagination.offset,
+      },
     );
 
     return result
@@ -42,9 +45,8 @@ class NutritionRepository {
   // --- Recipes ---
 
   Future<List<Map<String, dynamic>>> getRecipes({
+    required Pagination pagination,
     String? category,
-    int limit = 20,
-    int offset = 0,
   }) async {
     final conditions = <String>['is_public = true'];
     final parameters = <String, dynamic>{};
@@ -55,9 +57,8 @@ class NutritionRepository {
     }
 
     final where = 'WHERE ${conditions.join(' AND ')}';
-
-    parameters['limit'] = limit;
-    parameters['offset'] = offset;
+    parameters['limit'] = pagination.fetchLimit;
+    parameters['offset'] = pagination.offset;
 
     final result = await _db.query(
       '''
@@ -65,7 +66,7 @@ class NutritionRepository {
              image_url, rating, ingredients, instructions, created_at
       FROM recipes
       $where
-      ORDER BY rating DESC, created_at DESC
+      ORDER BY rating DESC, created_at DESC, id DESC
       LIMIT @limit OFFSET @offset
       ''',
       parameters: parameters,
@@ -80,7 +81,7 @@ class NutritionRepository {
       SELECT id, title, description, time, calories, category,
              image_url, rating, ingredients, instructions, created_at
       FROM recipes
-      WHERE id = @id
+      WHERE id = @id AND is_public = true
       ''',
       parameters: {'id': id},
     );
@@ -108,25 +109,19 @@ class NutritionRepository {
   // --- Water Log ---
 
   Future<Map<String, dynamic>> getTodayWater(String userId) async {
+    // "Today" is the database's CURRENT_DATE, the same day updateWater uses.
     final result = await _db.query(
       '''
-      SELECT id, glasses, date
-      FROM water_log
-      WHERE user_id = @user_id AND date = CURRENT_DATE
+      SELECT w.id, COALESCE(w.glasses, 0), d.today
+      FROM (SELECT CURRENT_DATE AS today) d
+      LEFT JOIN water_log w ON w.user_id = @user_id AND w.date = d.today
       ''',
       parameters: {'user_id': userId},
     );
 
-    if (result.isEmpty) {
-      return {
-        'glasses': 0,
-        'date': DateTime.now().toIso8601String().split('T')[0],
-      };
-    }
-
     final row = result.first;
     return {
-      'id': row[0],
+      if (row[0] != null) 'id': row[0],
       'glasses': row[1],
       'date': (row[2] as DateTime).toIso8601String().split('T')[0],
     };

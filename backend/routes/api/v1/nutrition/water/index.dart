@@ -6,34 +6,25 @@ import '../../../../../lib/core/utils/json_response.dart';
 import '../../../../../lib/core/utils/request_helpers.dart';
 import '../../../../../lib/features/nutrition/data/nutrition_repository.dart';
 
+/// GET/PUT /api/v1/nutrition/water — today's water intake (auth required).
 Future<Response> onRequest(RequestContext context) async {
   final authUser = context.read<AuthUser>();
-  final db = context.read<Database>();
-  final repo = NutritionRepository(db);
+  final repo = NutritionRepository(context.read<Database>());
 
   switch (context.request.method) {
     case HttpMethod.get:
-      final water = await repo.getTodayWater(authUser.id);
-      return jsonOk(water);
+      return jsonOk(await repo.getTodayWater(authUser.id));
     case HttpMethod.put:
-      return _updateWater(context, repo, authUser.id);
+      final body = await parseJsonBody(context);
+      final glasses = readInt(body, 'glasses', min: 0, max: 100);
+      if (glasses == null) {
+        throw BadRequestException(
+          'Valid glasses count is required',
+          field: 'glasses',
+        );
+      }
+      return jsonOk(await repo.updateWater(authUser.id, glasses));
     default:
       return methodNotAllowed();
   }
-}
-
-Future<Response> _updateWater(
-  RequestContext context,
-  NutritionRepository repo,
-  String userId,
-) async {
-  final body = await parseJsonBody(context);
-
-  final glasses = body['glasses'] as int?;
-  if (glasses == null || glasses < 0) {
-    return jsonError('Valid glasses count is required');
-  }
-
-  final water = await repo.updateWater(userId, glasses);
-  return jsonOk(water);
 }

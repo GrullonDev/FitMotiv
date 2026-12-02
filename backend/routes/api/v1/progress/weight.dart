@@ -1,46 +1,38 @@
-import 'package:backend/core/database/database.dart';
-import 'package:backend/core/middleware/auth_middleware.dart';
-import 'package:backend/core/utils/json_response.dart';
-import 'package:backend/core/utils/request_helpers.dart';
-import 'package:backend/features/progress/data/progress_repository.dart';
 import 'package:dart_frog/dart_frog.dart';
+
+import '../../../../lib/core/database/database.dart';
+import '../../../../lib/core/middleware/auth_middleware.dart';
+import '../../../../lib/core/utils/json_response.dart';
+import '../../../../lib/core/utils/request_helpers.dart';
+import '../../../../lib/features/progress/data/progress_repository.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   final authUser = context.read<AuthUser>();
-  final db = context.read<Database>();
-  final repo = ProgressRepository(db);
+  final repo = ProgressRepository(context.read<Database>());
 
   switch (context.request.method) {
     case HttpMethod.get:
-      final params = context.request.uri.queryParameters;
-      final limit = parsePaginationParam(params['limit'], defaultValue: 50, max: 100);
-      final offset = parsePaginationParam(params['offset']);
-      final entries = await repo.getWeightLog(authUser.id, limit: limit, offset: offset);
-      return jsonOk(entries);
+      final pagination = Pagination.fromQuery(
+        context.request.uri.queryParameters,
+      );
+      final rows = await repo.getWeightLog(authUser.id, pagination);
+      return jsonPaginated(rows, pagination);
     case HttpMethod.post:
-      return _logWeight(context, repo, authUser);
+      final body = await parseJsonBody(context);
+      final weight = readDouble(body, 'weight');
+      if (weight == null || weight <= 0 || weight > 1000) {
+        throw BadRequestException(
+          'Valid weight is required (0 < weight <= 1000)',
+          field: 'weight',
+        );
+      }
+      final entry = await repo.logWeight(
+        authUser.id,
+        weight,
+        notes: readString(body, 'notes') ?? '',
+      );
+      return jsonCreated(entry);
     default:
       return methodNotAllowed();
   }
-}
-
-Future<Response> _logWeight(
-  RequestContext context,
-  ProgressRepository repo,
-  AuthUser authUser,
-) async {
-  final body = await parseJsonBody(context);
-
-  final weight = (body['weight'] as num?)?.toDouble();
-  if (weight == null || weight <= 0) {
-    return jsonError('Valid weight is required');
-  }
-
-  final entry = await repo.logWeight(
-    authUser.id,
-    weight,
-    notes: body['notes'] as String? ?? '',
-  );
-
-  return jsonCreated(entry);
 }

@@ -1,0 +1,3 @@
+tags:
+  integration:
+    # DB-backed; skipped unless TEST_DB_NAME is set (see test/integration/).

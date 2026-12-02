@@ -14,7 +14,7 @@ Future<Response> onRequest(RequestContext context) async {
       'database': result.isNotEmpty ? 'connected' : 'error',
       'timestamp': DateTime.now().toUtc().toIso8601String(),
     });
-  } catch (e) {
+  } on Object {
     return jsonError(
       'Database connection failed',
       statusCode: 503,

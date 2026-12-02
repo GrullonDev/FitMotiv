@@ -1,15 +1,16 @@
 import '../../../core/database/database.dart';
+import '../../../core/utils/request_helpers.dart' show Pagination;
 
 class WorkoutsRepository {
   WorkoutsRepository(this._db);
   final Database _db;
 
+  /// Returns up to `pagination.fetchLimit` rows (see `jsonPaginated`).
   Future<List<Map<String, dynamic>>> getWorkouts({
+    required Pagination pagination,
     String? category,
     bool publicOnly = true,
     String? userId,
-    int limit = 20,
-    int offset = 0,
   }) async {
     final conditions = <String>[];
     final parameters = <String, dynamic>{};
@@ -29,9 +30,8 @@ class WorkoutsRepository {
     }
 
     final where = conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
-
-    parameters['limit'] = limit;
-    parameters['offset'] = offset;
+    parameters['limit'] = pagination.fetchLimit;
+    parameters['offset'] = pagination.offset;
 
     final result = await _db.query(
       '''
@@ -39,7 +39,7 @@ class WorkoutsRepository {
              w.difficulty, w.category, w.equipment, w.is_public, w.created_at
       FROM workouts w
       $where
-      ORDER BY w.created_at DESC
+      ORDER BY w.created_at DESC, w.id DESC
       LIMIT @limit OFFSET @offset
       ''',
       parameters: parameters,
@@ -54,7 +54,7 @@ class WorkoutsRepository {
       SELECT w.id, w.user_id, w.name, w.description, w.duration,
              w.difficulty, w.category, w.equipment, w.is_public, w.created_at
       FROM workouts w
-      WHERE w.id = @id
+      WHERE w.id = @id AND w.is_public = true
       ''',
       parameters: {'id': id},
     );
