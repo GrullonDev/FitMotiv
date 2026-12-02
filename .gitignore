@@ -321,6 +321,8 @@ devtools_options.yaml
 
 # Flutter generated platform folders ignored for this mobile-only repo
 pubspec.lock
+# Backend lockfile is committed: the Render image builds with --enforce-lockfile.
+!backend/pubspec.lock
 /linux/
 /macos/
 /windows/

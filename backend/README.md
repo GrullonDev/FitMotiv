@@ -200,7 +200,9 @@ See `.env.example` for the full list. Key ones:
 
 | Variable                     | Description                   |
 |------------------------------|-------------------------------|
-| `DB_HOST`, `DB_PORT`, etc.   | PostgreSQL connection         |
+| `DATABASE_URL_UNPOOLED`      | Hosted PostgreSQL URL (direct, unpooled connection). Wins over `DATABASE_URL` and `DB_*` |
+| `DATABASE_URL`               | Fallback PostgreSQL URL when `DATABASE_URL_UNPOOLED` is unset |
+| `DB_HOST`, `DB_PORT`, etc.   | Local PostgreSQL connection (no TLS), used when no URL is set |
 | `JWT_SECRET`                 | **Required.** Secret for signing JWTs (>= 32 chars, not the placeholder) |
 | `DB_POOL_SIZE`               | Max pooled DB connections (default: 10) |
 | `HOST`, `PORT`               | Optional bind overrides, see below |
@@ -208,6 +210,26 @@ See `.env.example` for the full list. Key ones:
 | `REFRESH_TOKEN_EXPIRY_DAYS`  | Refresh token lifetime (default: 30) |
 | `MAX_LOGIN_ATTEMPTS`         | Failed logins before lockout  |
 | `LOGIN_LOCKOUT_MINUTES`      | Lockout duration              |
+
+### Hosted PostgreSQL (Neon)
+
+Set `DATABASE_URL_UNPOOLED` to the provider's **direct** connection string
+(Neon: Connect → disable "Connection pooling"). The server keeps its own pool
+and runs migrations at startup, which should not go through a transaction
+pooler; `DATABASE_URL` is only a fallback.
+
+- TLS is always `verify-full`: the certificate chain and host name are
+  verified against the system CA store. `sslmode=require` (as printed by
+  Neon) is upgraded; `channel_binding` and other parameters are ignored (the
+  driver has no SCRAM channel binding; verified TLS authenticates the server).
+- `sslmode=disable` is accepted only for `localhost` / loopback addresses.
+- Logs show the host, database, source variable and TLS mode, never the user
+  name or password:
+  `[DB] Pool (max 10) connected to PostgreSQL <version> at ep-….neon.tech:5432/neondb (source DATABASE_URL_UNPOOLED, sslmode verify-full)`.
+- Startup failures are logged without details, e.g.
+  `[FATAL] Server initialization failed: ServerException (SQLSTATE 28P01)`
+  (28P01 = wrong password, 3D000 = unknown database) or
+  `BadCertificateException (TLS certificate verification failed)`.
 
 ### Bind address and port
 

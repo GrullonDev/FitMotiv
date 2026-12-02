@@ -25,27 +25,25 @@ class Database {
   }
 
   Future<void> _open() async {
+    // Throws ConfigException for an invalid DATABASE_URL(_UNPOOLED).
+    final config = Env.dbConfig;
     final pool = Pool<void>.withEndpoints(
-      [
-        Endpoint(
-          host: Env.dbHost,
-          port: Env.dbPort,
-          database: Env.dbName,
-          username: Env.dbUser,
-          password: Env.dbPassword,
-        ),
-      ],
+      [config.endpoint],
       settings: PoolSettings(
         maxConnectionCount: Env.dbPoolSize,
-        sslMode: SslMode.disable,
+        sslMode: config.sslMode,
         connectTimeout: const Duration(seconds: 10),
         queryTimeout: const Duration(seconds: 30),
       ),
     );
 
+    final String serverVersion;
     try {
-      // Pools connect lazily; fail fast on bad credentials/host.
-      await pool.execute('SELECT 1');
+      // Pools connect lazily; fail fast on bad credentials/host/certificate.
+      final result = await pool.execute(
+        "SELECT current_setting('server_version')",
+      );
+      serverVersion = result.first.first.toString();
     } on Object {
       await pool.close();
       rethrow;
@@ -53,8 +51,8 @@ class Database {
 
     _pool = pool;
     stdout.writeln(
-      '[DB] Pool (max ${Env.dbPoolSize}) connected to PostgreSQL at '
-      '${Env.dbHost}:${Env.dbPort}/${Env.dbName}',
+      '[DB] Pool (max ${Env.dbPoolSize}) connected to PostgreSQL '
+      '$serverVersion at ${config.description}',
     );
   }
 

@@ -10,7 +10,8 @@ dependencies:
   dart_frog: ^1.1.0
   dart_jsonwebtoken: ^2.14.1
   dotenv: ^4.2.0
-  postgres: ^3.5.5
+  # >= 3.7.0: TLS verify-full behaviour verified against this driver.
+  postgres: ^3.7.0
   uuid: ^4.5.1
   crypto: ^3.0.6
   dbcrypt: ^2.0.0
