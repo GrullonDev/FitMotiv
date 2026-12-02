@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:dotenv/dotenv.dart';
 import 'package:meta/meta.dart';
+import 'package:postgres/postgres.dart' show SslMode;
+
+import 'db_config.dart';
 
 /// Thrown when the server configuration is invalid. Startup must abort.
 class ConfigException implements Exception {
@@ -94,6 +97,43 @@ class Env {
       get('DB_PASSWORD', defaultValue: 'fitmotiv_dev_password');
   static int get dbPoolSize => getInt('DB_POOL_SIZE', defaultValue: 10);
 
+  /// Connection URL variables, in order of precedence. The direct
+  /// (unpooled) URL wins: the server keeps a session-level pool and runs
+  /// startup migrations, which need a direct connection, not a pooler.
+  static const databaseUrlKeys = ['DATABASE_URL_UNPOOLED', 'DATABASE_URL'];
+
+  /// The first set variable of [databaseUrlKeys], or null (use `DB_*`).
+  static String? get databaseUrlSource {
+    for (final key in databaseUrlKeys) {
+      if (_raw(key) != null) return key;
+    }
+    return null;
+  }
+
+  /// Database connection settings: from [databaseUrlSource] when set
+  /// (TLS verify-full, see [DbConfig.parseUrl]), otherwise from the local
+  /// `DB_*` variables without TLS. Throws [ConfigException] for an invalid
+  /// URL; the message never contains the URL.
+  static DbConfig get dbConfig {
+    final source = databaseUrlSource;
+    if (source != null) {
+      try {
+        return DbConfig.parseUrl(_raw(source)!, source: source);
+      } on FormatException catch (e) {
+        throw ConfigException([e.message]);
+      }
+    }
+    return DbConfig(
+      host: dbHost,
+      port: dbPort,
+      database: dbName,
+      username: dbUser,
+      password: dbPassword,
+      sslMode: SslMode.disable,
+      source: 'DB_*',
+    );
+  }
+
   // JWT — no default: a missing secret is a startup error (see [validate]).
   static String get jwtSecret => get('JWT_SECRET');
   static int get accessTokenExpiryMinutes =>
@@ -147,6 +187,14 @@ class Env {
       );
     }
 
+    final urlSource = databaseUrlSource;
+    if (urlSource != null) {
+      try {
+        DbConfig.parseUrl(_raw(urlSource)!, source: urlSource);
+      } on FormatException catch (e) {
+        errors.add(e.message);
+      }
+    }
     _checkPositiveInt(errors, 'DB_PORT', max: 65535);
     _checkPositiveInt(errors, 'PORT', max: 65535);
     if (_raw('HOST') != null && hostOverride == null) {

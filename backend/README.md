@@ -44,6 +44,31 @@ Production build: `./tool/build.sh && dart build/bin/server.dart`.
 > `.env` is read from the current working directory, so a server started
 > inside `build/` (or a container) uses only the process environment.
 
+### Container image (Render)
+
+`backend/Dockerfile` builds the production image with the build context set
+to `backend/` (Render: Root Directory `backend`, Dockerfile path
+`./Dockerfile`). It installs the pinned Dart SDK and `dart_frog_cli` (same
+versions as CI), runs `tool/build.sh`, AOT-compiles the server and ships only
+the binary plus the Dart runtime files and CA certificates (`FROM scratch`,
+non-root user). `.dockerignore` keeps `.env` files, `build/`, `.dart_tool/`
+and tests out of the context, and the build fails if a `.env` file gets in.
+
+The container listens on `HOST=0.0.0.0` and `$PORT` (Render injects it;
+default 8080). Configure it only through environment variables: set
+`JWT_SECRET` and `DATABASE_URL_UNPOOLED`. The server refuses to start
+without `JWT_SECRET`; without a database URL it falls back to the `DB_*`
+defaults (localhost) and exits when that connection fails.
+Health check: `GET /api/v1/health` (200 with `"database":"connected"`, 503
+when the database is unreachable).
+
+```bash
+podman build -t fitmotiv-backend backend
+podman run --rm -p 8080:8080 \
+  -e JWT_SECRET="$(openssl rand -base64 64 | tr -d '\n')" \
+  -e DATABASE_URL_UNPOOLED='postgresql://…' fitmotiv-backend
+```
+
 > macOS + exFAT/network volumes: Finder creates `._*` AppleDouble files that
 > break `dart test` and `dart_frog` route scanning. Remove them with
 > `find . -name '._*' -not -path './.dart_tool/*' -delete` before running.
@@ -147,6 +172,7 @@ backend/
 ├── routes/api/v1/                    # File-system based routing
 ├── test/                             # Unit tests + DB integration tests
 ├── docker-compose.yml                # PostgreSQL container (works with podman compose)
+├── Dockerfile, .dockerignore         # Production image (Render), see "Container image"
 ├── .env.example                      # Environment template
 └── pubspec.yaml
 ```
@@ -200,7 +226,9 @@ See `.env.example` for the full list. Key ones:
 
 | Variable                     | Description                   |
 |------------------------------|-------------------------------|
-| `DB_HOST`, `DB_PORT`, etc.   | PostgreSQL connection         |
+| `DATABASE_URL_UNPOOLED`      | Hosted PostgreSQL URL (direct, unpooled connection). Wins over `DATABASE_URL` and `DB_*` |
+| `DATABASE_URL`               | Fallback PostgreSQL URL when `DATABASE_URL_UNPOOLED` is unset |
+| `DB_HOST`, `DB_PORT`, etc.   | Local PostgreSQL connection (no TLS), used when no URL is set |
 | `JWT_SECRET`                 | **Required.** Secret for signing JWTs (>= 32 chars, not the placeholder) |
 | `DB_POOL_SIZE`               | Max pooled DB connections (default: 10) |
 | `HOST`, `PORT`               | Optional bind overrides, see below |
@@ -208,6 +236,26 @@ See `.env.example` for the full list. Key ones:
 | `REFRESH_TOKEN_EXPIRY_DAYS`  | Refresh token lifetime (default: 30) |
 | `MAX_LOGIN_ATTEMPTS`         | Failed logins before lockout  |
 | `LOGIN_LOCKOUT_MINUTES`      | Lockout duration              |
+
+### Hosted PostgreSQL (Neon)
+
+Set `DATABASE_URL_UNPOOLED` to the provider's **direct** connection string
+(Neon: Connect → disable "Connection pooling"). The server keeps its own pool
+and runs migrations at startup, which should not go through a transaction
+pooler; `DATABASE_URL` is only a fallback.
+
+- TLS is always `verify-full`: the certificate chain and host name are
+  verified against the system CA store. `sslmode=require` (as printed by
+  Neon) is upgraded; `channel_binding` and other parameters are ignored (the
+  driver has no SCRAM channel binding; verified TLS authenticates the server).
+- `sslmode=disable` is accepted only for `localhost` / loopback addresses.
+- Logs show the host, database, source variable and TLS mode, never the user
+  name or password:
+  `[DB] Pool (max 10) connected to PostgreSQL <version> at ep-….neon.tech:5432/neondb (source DATABASE_URL_UNPOOLED, sslmode verify-full)`.
+- Startup failures are logged without details, e.g.
+  `[FATAL] Server initialization failed: ServerException (SQLSTATE 28P01)`
+  (28P01 = wrong password, 3D000 = unknown database) or
+  `BadCertificateException (TLS certificate verification failed)`.
 
 ### Bind address and port
 
