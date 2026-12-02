@@ -1,0 +1,311 @@
+import 'package:fit_motiv/core/theme/app_tokens.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Rounded surface used for every content block (Stitch "card").
+///
+/// When [onTap] is set the whole card is one button for screen readers.
+/// [semanticLabel], if given, replaces the content for screen readers.
+class AppCard extends StatelessWidget {
+  const AppCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.color,
+    this.onTap,
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color? color;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final content = Padding(padding: padding, child: child);
+    return Material(
+      color: color ?? scheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.card,
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.7)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? content
+          : Semantics(
+              button: true,
+              label: semanticLabel,
+              excludeSemantics: semanticLabel != null,
+              // Only needed when the subtree (and its InkWell) is excluded.
+              onTap: semanticLabel != null ? onTap : null,
+              child: InkWell(onTap: onTap, child: content),
+            ),
+    );
+  }
+}
+
+/// Large screen title with an optional supporting line (replaces app bars
+/// on the top-level tabs).
+class ScreenHeader extends StatelessWidget {
+  const ScreenHeader({super.key, required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        Semantics(
+          header: true,
+          child: Text(title, style: theme.textTheme.displaySmall),
+        ),
+      ],
+    );
+  }
+}
+
+/// Section title with an optional trailing action.
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({super.key, required this.title, this.action});
+
+  final String title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+          ),
+          ?action,
+        ],
+      ),
+    );
+  }
+}
+
+/// Circular tinted icon used as a leading visual in cards and tiles.
+class IconBadge extends StatelessWidget {
+  const IconBadge({
+    super.key,
+    required this.icon,
+    required this.background,
+    required this.foreground,
+    this.size = 40,
+  });
+
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+        child: Icon(icon, size: size * 0.55, color: foreground),
+      ),
+    );
+  }
+}
+
+/// Compact metric: icon, value and label. Text wraps when the system font
+/// size is large, so give it unconstrained height (see [StatGrid]).
+class StatTile extends StatelessWidget {
+  const StatTile({
+    super.key,
+    required this.icon,
+    required this.value,
+    required this.label,
+    this.tone = StatTone.primary,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+  final StatTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (bg, fg) = tone.colors(theme.colorScheme);
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerLowest,
+          borderRadius: AppRadii.tile,
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconBadge(icon: icon, background: bg, foreground: fg, size: 32),
+            const SizedBox(height: AppSpacing.sm),
+            Text(value, style: theme.textTheme.titleLarge),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum StatTone {
+  primary,
+  secondary,
+  tertiary;
+
+  (Color, Color) colors(ColorScheme s) => switch (this) {
+    StatTone.primary => (s.primaryContainer, s.onPrimaryContainer),
+    StatTone.secondary => (s.secondaryContainer, s.onSecondaryContainer),
+    StatTone.tertiary => (s.tertiaryContainer, s.onTertiaryContainer),
+  };
+}
+
+/// Small non-interactive metadata pill (duration, difficulty, category).
+class InfoPill extends StatelessWidget {
+  const InfoPill({
+    super.key,
+    required this.label,
+    this.icon,
+    this.background,
+    this.foreground,
+  });
+
+  final String label;
+  final IconData? icon;
+  final Color? background;
+  final Color? foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final fg = foreground ?? theme.colorScheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: ShapeDecoration(
+        color: background ?? theme.colorScheme.surfaceContainerLow,
+        shape: AppRadii.pill,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: fg),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(color: fg),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lays out [children] (usually [StatTile]s) in equal-width columns, as many
+/// as fit at the current text scale, with rows sized to their tallest tile.
+class StatGrid extends StatelessWidget {
+  const StatGrid({super.key, required this.children, this.minTileWidth = 104});
+
+  final List<Widget> children;
+
+  /// Minimum tile width at 100% text size; scaled with the text scaler.
+  final double minTileWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = AppSpacing.sm;
+    if (children.isEmpty) return const SizedBox.shrink();
+    final minWidth = MediaQuery.textScalerOf(context).scale(minTileWidth);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        if (!width.isFinite) {
+          // No width to share (e.g. horizontal scroll): stack at natural size.
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const SizedBox(height: gap),
+                children[i],
+              ],
+            ],
+          );
+        }
+        final fit = ((width + gap) / (minWidth + gap)).floor();
+        final columns = fit.clamp(1, children.length);
+        final rows = <Widget>[];
+        for (var i = 0; i < children.length; i += columns) {
+          final row = children.sublist(
+            i,
+            (i + columns).clamp(0, children.length),
+          );
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = 0; j < columns; j++) ...[
+                    if (j > 0) const SizedBox(width: gap),
+                    Expanded(
+                      child: j < row.length ? row[j] : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const SizedBox(height: gap),
+              rows[i],
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
