@@ -1,0 +1,24 @@
+# Build context for backend/Dockerfile (Render Root Directory = backend).
+
+# Secrets: never send local configuration to the image.
+.env
+.env.*
+**/.env
+**/.env.*
+*.env
+**/*.env
+!.env.example
+
+# Generated / host-specific
+.dart_tool/
+build/
+**/._*
+.DS_Store
+
+# Not needed in the image
+test/
+coverage/
+docker-compose.yml
+Dockerfile
+.dockerignore
+*.md
