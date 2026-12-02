@@ -260,6 +260,72 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('Progress: weight and goal dialogs fit at 3x text (es)', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(320, 640);
+    t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final s = FakeServer();
+    final posted = <String, Object?>{};
+    final now = DateTime.now().toUtc().toIso8601String();
+    s.overrides['/progress/weight'] = (o) {
+      if (o.method != 'POST') return page(s.weights);
+      posted['weight'] = o.data;
+      final entry = {'id': 'n1', ...(o.data as Map), 'recorded_at': now};
+      s.weights = [entry];
+      return ok(entry);
+    };
+    s.overrides['/progress/goals'] = (o) {
+      if (o.method != 'POST') return page(s.goals);
+      posted['goal'] = o.data;
+      final goal = {
+        'id': 'n2',
+        ...(o.data as Map),
+        'current_value': 0,
+        'is_completed': false,
+      };
+      s.goals = [goal];
+      return ok(goal);
+    };
+    await boot(t, s, locale: const Locale('es', 'GT'));
+    await openTab(t, 'Progreso');
+    await collapseProgressHeader(t);
+
+    Future<void> scrollToAndTap(Finder target) async {
+      await t.ensureVisible(target);
+      await t.pumpAndSettle();
+      await t.tap(target);
+      await t.pumpAndSettle();
+    }
+
+    await t.tap(find.byKey(const Key('add_weight')));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await t.enterText(find.byKey(const Key('weight_field')), '158,4');
+    await scrollToAndTap(find.byKey(const Key('weight_save')));
+    expect((posted['weight'] as Map)['weight'], 158.4);
+    expect(find.byType(SnackBar), findsOneWidget);
+    // Let the confirmation snackbar close before using the FAB again.
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+
+    await collapseProgressHeader(t);
+    await t.tap(
+      find.descendant(of: find.byType(TabBar), matching: find.text('Metas')),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('add_goal')));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await t.enterText(find.byKey(const Key('goal_title')), 'Correr 5 km');
+    await scrollToAndTap(find.byKey(const Key('goal_save')));
+    expect((posted['goal'] as Map)['title'], 'Correr 5 km');
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('Progress: pull-to-refresh reloads on every tab', (t) async {
     final s = FakeServer();
     await boot(t, s);

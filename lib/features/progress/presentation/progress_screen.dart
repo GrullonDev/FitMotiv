@@ -728,36 +728,35 @@ class _WeightDialogState extends State<_WeightDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
+      // Title, fields and actions scroll together with large text.
+      scrollable: true,
       title: Text(l10n.registerWeight),
       content: Form(
         key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                key: const Key('weight_field'),
-                controller: _weight,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.weight,
-                  hintText: l10n.weightHint,
-                  suffixText: l10n.weightUnit,
-                ),
-                validator: (v) => _parsePositive(v) == null
-                    ? l10n.invalidPositiveNumber
-                    : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              key: const Key('weight_field'),
+              controller: _weight,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _notes,
-                decoration: InputDecoration(labelText: l10n.notesOptional),
+              decoration: InputDecoration(
+                labelText: l10n.weight,
+                hintText: l10n.weightHint,
+                suffixText: l10n.weightUnit,
               ),
-            ],
-          ),
+              validator: (v) =>
+                  _parsePositive(v) == null ? l10n.invalidPositiveNumber : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _notes,
+              decoration: InputDecoration(labelText: l10n.notesOptional),
+            ),
+          ],
         ),
       ),
       actions: [
@@ -815,58 +814,56 @@ class _GoalDialogState extends State<_GoalDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
+      // Title, fields and actions scroll together with large text.
+      scrollable: true,
       title: Text(l10n.newGoal),
       content: Form(
         key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                key: const Key('goal_title'),
-                controller: _title,
-                autofocus: true,
-                decoration: InputDecoration(labelText: l10n.goalTitle),
-                validator: (v) =>
-                    (v ?? '').trim().isEmpty ? l10n.fieldRequired : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _description,
-                decoration: InputDecoration(
-                  labelText: l10n.descriptionOptional,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              key: const Key('goal_title'),
+              controller: _title,
+              autofocus: true,
+              decoration: InputDecoration(labelText: l10n.goalTitle),
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? l10n.fieldRequired : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _description,
+              decoration: InputDecoration(labelText: l10n.descriptionOptional),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _target,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(labelText: l10n.targetValue),
+                    validator: (v) {
+                      if ((v ?? '').trim().isEmpty) return null;
+                      return _parsePositive(v) == null
+                          ? l10n.invalidPositiveNumber
+                          : null;
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _target,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(labelText: l10n.targetValue),
-                      validator: (v) {
-                        if ((v ?? '').trim().isEmpty) return null;
-                        return _parsePositive(v) == null
-                            ? l10n.invalidPositiveNumber
-                            : null;
-                      },
-                    ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 96,
+                  child: TextFormField(
+                    controller: _unit,
+                    decoration: InputDecoration(labelText: l10n.unit),
                   ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 96,
-                    child: TextFormField(
-                      controller: _unit,
-                      decoration: InputDecoration(labelText: l10n.unit),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
       actions: [
