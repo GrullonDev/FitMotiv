@@ -496,4 +496,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get openProfile => 'Abrir perfil';
+
+  @override
+  String get checkingSession => 'Verificando tu sesión';
+
+  @override
+  String versionPill(String version) {
+    return 'v$version';
+  }
+
+  @override
+  String appVersionValue(String version) {
+    return 'Versión de la app $version';
+  }
 }

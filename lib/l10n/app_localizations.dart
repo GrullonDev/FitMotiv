@@ -950,6 +950,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open profile'**
   String get openProfile;
+
+  /// Splash status while the stored session is validated.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your session'**
+  String get checkingSession;
+
+  /// Splash version pill, e.g. v1.0.0+1.
+  ///
+  /// In en, this message translates to:
+  /// **'v{version}'**
+  String versionPill(String version);
+
+  /// Screen reader label of the splash version pill.
+  ///
+  /// In en, this message translates to:
+  /// **'App version {version}'**
+  String appVersionValue(String version);
 }
 
 class _AppLocalizationsDelegate

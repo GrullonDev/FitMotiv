@@ -103,7 +103,10 @@ class InitialsAvatar extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.size = 40,
-  });
+  }) : assert(
+         onTap == null || semanticLabel != null,
+         'A tappable avatar needs a semanticLabel.',
+       );
 
   final String initials;
   final VoidCallback? onTap;

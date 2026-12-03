@@ -141,5 +141,8 @@
   "language": "Idioma",
   "languageSystem": "Sistema",
   "languageSystemResolved": "Idioma del dispositivo ({language})",
-  "openProfile": "Abrir perfil"
+  "openProfile": "Abrir perfil",
+  "checkingSession": "Verificando tu sesión",
+  "versionPill": "v{version}",
+  "appVersionValue": "Versión de la app {version}"
 }

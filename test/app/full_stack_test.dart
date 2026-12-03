@@ -152,6 +152,7 @@ class Harness {
     String? refresh,
     this.locale = const Locale('en'),
     this.language,
+    this.environment = AppEnvironment.prod,
     DateTime Function()? clock,
   }) : quotes = BundledQuoteRepository(clock: clock),
        storage = InMemoryTokenStorage(
@@ -165,6 +166,9 @@ class Harness {
 
   /// App language controller; when set it also drives `Accept-Language`.
   final LocaleController? language;
+
+  /// `dev` shows the DEV badge on the splash screen.
+  final AppEnvironment environment;
 
   /// Daily quote source; its clock decides the local day.
   final BundledQuoteRepository quotes;
@@ -202,9 +206,9 @@ class Harness {
     notifier.addListener(() => expiredNotifications++);
     final client = ApiClient(dio);
     return FitMotivApp(
-      config: const AppConfig(
+      config: AppConfig(
         apiBaseUrl: 'http://api.test',
-        environment: AppEnvironment.prod, // hide dev chip
+        environment: environment,
         httpLogging: false,
       ),
       authRepository: AuthRepositoryImpl(

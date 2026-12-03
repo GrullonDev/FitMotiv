@@ -304,5 +304,27 @@
   "openProfile": "Open profile",
   "@openProfile": {
     "description": "Screen reader label of the avatar button in screen headers."
+  },
+  "checkingSession": "Checking your session",
+  "@checkingSession": {
+    "description": "Splash status while the stored session is validated."
+  },
+  "versionPill": "v{version}",
+  "@versionPill": {
+    "description": "Splash version pill, e.g. v1.0.0+1.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionValue": "App version {version}",
+  "@appVersionValue": {
+    "description": "Screen reader label of the splash version pill.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }
