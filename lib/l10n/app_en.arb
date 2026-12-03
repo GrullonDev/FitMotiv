@@ -326,5 +326,14 @@
         "type": "String"
       }
     }
+  },
+  "waterGoalProgress": "{percent} of daily goal",
+  "@waterGoalProgress": {
+    "description": "Hydration status: share of the daily goal, e.g. 38% or 125% (already formatted for the locale).",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -509,4 +509,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String appVersionValue(String version) {
     return 'Versión de la app $version';
   }
+
+  @override
+  String waterGoalProgress(String percent) {
+    return '$percent de la meta diaria';
+  }
 }

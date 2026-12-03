@@ -183,9 +183,8 @@ class _VersionPill extends StatefulWidget {
 }
 
 class _VersionPillState extends State<_VersionPill> {
-  late final Future<String> _version = widget.read().catchError(
-    (Object _) => '',
-  );
+  // A failed read leaves snapshot.data null, so the pill stays hidden.
+  late final Future<String> _version = widget.read();
 
   @override
   Widget build(BuildContext context) {

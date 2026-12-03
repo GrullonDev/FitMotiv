@@ -968,6 +968,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App version {version}'**
   String appVersionValue(String version);
+
+  /// Hydration status: share of the daily goal, e.g. 38% or 125% (already formatted for the locale).
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of daily goal'**
+  String waterGoalProgress(String percent);
 }
 
 class _AppLocalizationsDelegate

@@ -27,6 +27,7 @@ class _HomeShellState extends State<HomeShell> {
       DashboardScreen(
         onOpenRoutines: () => _select(1),
         onOpenProgress: () => _select(2),
+        onOpenProfile: () => _select(3),
       ),
       const RoutinesScreen(),
       const ProgressScreen(),

@@ -136,6 +136,7 @@ class InitialsAvatar extends StatelessWidget {
     );
     if (onTap == null) return ExcludeSemantics(child: circle);
     return Semantics(
+      container: true,
       button: true,
       label: semanticLabel,
       excludeSemantics: true,

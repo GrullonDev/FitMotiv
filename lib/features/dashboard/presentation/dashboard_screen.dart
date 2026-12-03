@@ -4,6 +4,7 @@ import 'package:fit_motiv/core/widgets/app_components.dart';
 import 'package:fit_motiv/core/widgets/state_views.dart';
 import 'package:fit_motiv/features/auth/presentation/auth_provider.dart';
 import 'package:fit_motiv/features/dashboard/presentation/dashboard_provider.dart';
+import 'package:fit_motiv/features/home/presentation/header_avatar.dart';
 import 'package:fit_motiv/features/hydration/presentation/hydration_card.dart';
 import 'package:fit_motiv/features/hydration/presentation/hydration_provider.dart';
 import 'package:fit_motiv/features/progress/domain/weekly_activity.dart';
@@ -19,10 +20,16 @@ import 'package:provider/provider.dart';
 /// Home / Today: greeting, the quote of the day, the next workout, hydration
 /// and a progress snapshot.
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, this.onOpenRoutines, this.onOpenProgress});
+  const DashboardScreen({
+    super.key,
+    this.onOpenRoutines,
+    this.onOpenProgress,
+    this.onOpenProfile,
+  });
 
   final VoidCallback? onOpenRoutines;
   final VoidCallback? onOpenProgress;
+  final VoidCallback? onOpenProfile;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -51,7 +58,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final profile = context.watch<AuthProvider>().profile;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final today = DateFormat.MMMMEEEEd(locale).format(DateTime.now());
@@ -68,27 +74,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
             AppSpacing.lg,
           ),
           children: [
-            Text(
-              _capitalize(today),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.greeting(profile?.firstName ?? ''),
-                style: theme.textTheme.displaySmall,
-              ),
+            ScreenHeader(
+              subtitle: _capitalize(today),
+              title: l10n.greeting(profile?.firstName ?? ''),
+              trailing: HeaderAvatar(onTap: widget.onOpenProfile),
             ),
             const SizedBox(height: AppSpacing.md),
             const _QuoteCard(),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             _NextWorkoutCard(onOpenRoutines: widget.onOpenRoutines),
-            const SizedBox(height: AppSpacing.lg),
-            SectionHeader(title: l10n.todaySection),
+            const SizedBox(height: AppSpacing.md),
             const HydrationCard(),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.lg - AppSpacing.xs),
             SectionHeader(
               title: l10n.yourProgress,
               action: widget.onOpenProgress == null
@@ -138,12 +135,12 @@ class _NextWorkoutCard extends StatelessWidget {
       body = Text(l10n.noWorkoutOfDay, style: theme.textTheme.bodyLarge);
     }
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg - 4),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.workoutOfTheDay, style: theme.textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.sm + 4),
+          Text(l10n.workoutOfTheDay, style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
           body,
           if (onOpenRoutines != null && dashboard.workoutError == null) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -180,30 +177,32 @@ class _WorkoutHero extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final onHero = scheme.onPrimary;
-    final pillBg = onHero.withValues(alpha: 0.18);
+    // Navy chips and CTA on the coral card (white in the light theme).
+    final chipBg = scheme.surfaceContainerLowest;
+    final chipFg = scheme.onSurface;
 
     return AppCard(
       color: scheme.primary,
-      padding: const EdgeInsets.all(AppSpacing.lg - 4),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.local_fire_department, color: onHero, size: 20),
+              Icon(Icons.local_fire_department, color: onHero, size: 18),
               const SizedBox(width: AppSpacing.xs + 2),
               Expanded(
                 child: Text(
                   l10n.workoutOfTheDay,
-                  style: theme.textTheme.labelLarge?.copyWith(color: onHero),
+                  style: theme.textTheme.labelMedium?.copyWith(color: onHero),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs + 2),
           Text(
             workout.name,
-            style: theme.textTheme.headlineMedium?.copyWith(color: onHero),
+            style: theme.textTheme.headlineSmall?.copyWith(color: onHero),
           ),
           if (workout.description.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -214,7 +213,7 @@ class _WorkoutHero extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: onHero),
             ),
           ],
-          const SizedBox(height: AppSpacing.sm + 4),
+          const SizedBox(height: AppSpacing.sm + 2),
           Wrap(
             spacing: AppSpacing.xs + 2,
             runSpacing: AppSpacing.xs + 2,
@@ -223,31 +222,33 @@ class _WorkoutHero extends StatelessWidget {
                 InfoPill(
                   icon: Icons.schedule,
                   label: l10n.minutesShort(workout.durationMinutes),
-                  background: pillBg,
-                  foreground: onHero,
+                  background: chipBg,
+                  foreground: chipFg,
                 ),
               if (workout.difficulty.isNotEmpty)
                 InfoPill(
                   icon: Icons.signal_cellular_alt,
                   label: difficultyLabel(l10n, workout.difficulty),
-                  background: pillBg,
-                  foreground: onHero,
+                  background: chipBg,
+                  foreground: chipFg,
                 ),
               if (workout.category.isNotEmpty)
                 InfoPill(
                   icon: categoryIcon(workout.category),
                   label: categoryLabel(l10n, workout.category),
-                  background: pillBg,
-                  foreground: onHero,
+                  background: chipBg,
+                  foreground: chipFg,
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md - AppSpacing.xs),
           FilledButton.icon(
             key: const Key('home_open_workout'),
             style: FilledButton.styleFrom(
-              backgroundColor: scheme.surfaceContainerLowest,
+              backgroundColor: chipBg,
               foregroundColor: scheme.primary,
+              minimumSize: const Size.fromHeight(kMinTouchTarget),
+              shape: const StadiumBorder(),
             ),
             onPressed: () => _open(context),
             icon: const Icon(Icons.play_arrow_rounded),
@@ -321,19 +322,18 @@ class _QuoteCard extends StatelessWidget {
     final quote = context.watch<DashboardProvider>().quote;
     if (quote == null) return const SizedBox.shrink();
     final text = quote.textFor(Localizations.localeOf(context).languageCode);
-    final fg = scheme.onTertiaryContainer;
+    final accent = scheme.tertiary;
     return AppCard(
       key: const Key('daily_quote'),
-      color: scheme.tertiaryContainer,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm + 4,
+        horizontal: AppSpacing.md - AppSpacing.xs,
+        vertical: AppSpacing.sm + 2,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExcludeSemantics(
-            child: Icon(Icons.format_quote_rounded, color: fg, size: 28),
+            child: Icon(Icons.format_quote_rounded, color: accent, size: 20),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -342,14 +342,14 @@ class _QuoteCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.quoteOfTheDay,
-                  style: theme.textTheme.labelMedium?.copyWith(color: fg),
+                  style: theme.textTheme.labelSmall?.copyWith(color: accent),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: 2),
                 Text(
                   text,
                   key: ValueKey('daily_quote_${quote.id}'),
                   style: theme.textTheme.titleSmall?.copyWith(
-                    color: fg,
+                    color: scheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

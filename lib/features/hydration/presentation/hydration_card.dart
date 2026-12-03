@@ -4,6 +4,7 @@ import 'package:fit_motiv/core/widgets/app_components.dart';
 import 'package:fit_motiv/core/widgets/state_views.dart';
 import 'package:fit_motiv/features/hydration/presentation/hydration_provider.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -26,19 +27,35 @@ class HydrationCard extends StatelessWidget {
             children: [
               IconBadge(
                 icon: Icons.water_drop,
-                background: scheme.surfaceContainerHigh,
+                background: scheme.secondaryContainer.withValues(alpha: 0.5),
                 foreground: scheme.onSurface,
+                size: 32,
               ),
-              const SizedBox(width: AppSpacing.sm + 4),
+              const SizedBox(width: AppSpacing.sm + 2),
               Expanded(
-                child: Text(
-                  l10n.waterTracker,
-                  style: theme.textTheme.titleLarge,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.waterTracker, style: theme.textTheme.titleMedium),
+                    if (glasses != null)
+                      Text(
+                        l10n.waterGoalProgress(
+                          // Actual ratio, so over the goal it reads e.g. 125%.
+                          NumberFormat.percentPattern(
+                            Localizations.localeOf(context).toLanguageTag(),
+                          ).format(glasses / water.dailyTarget),
+                        ),
+                        key: const Key('water_status'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           if (water.isLoading && glasses == null)
             const LinearProgressIndicator()
           else if (glasses == null)
@@ -68,7 +85,7 @@ class HydrationCard extends StatelessWidget {
                       l10n.waterCount(glasses, water.dailyTarget),
                       key: const Key('water_count'),
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineSmall?.tabular,
+                      style: theme.textTheme.titleLarge?.tabular,
                     ),
                   ),
                 ),
@@ -84,7 +101,7 @@ class HydrationCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm + 4),
+            const SizedBox(height: AppSpacing.sm),
             ExcludeSemantics(
               child: _GlassMeter(filled: glasses, target: water.dailyTarget),
             ),
@@ -128,7 +145,7 @@ class _GlassMeter extends StatelessWidget {
             child: AnimatedContainer(
               duration: AppMotion.stateChange,
               curve: AppMotion.curve,
-              height: 10,
+              height: 8,
               decoration: BoxDecoration(
                 color: i < filled
                     ? scheme.secondary
