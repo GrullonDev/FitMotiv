@@ -433,9 +433,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seeAll => 'Ver todo';
 
   @override
-  String get todaySection => 'Hoy';
-
-  @override
   String get progressSubtitle => 'Tu historial, peso y metas';
 
   @override

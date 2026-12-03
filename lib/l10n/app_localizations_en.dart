@@ -431,9 +431,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAll => 'See all';
 
   @override
-  String get todaySection => 'Today';
-
-  @override
   String get progressSubtitle => 'Your history, weight and goals';
 
   @override

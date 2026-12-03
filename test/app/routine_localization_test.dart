@@ -114,7 +114,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Mancuernas'), findsOneWidget);
+    // Category and equipment share one muted line on the card.
+    expect(find.text('Fuerza · Mancuernas'), findsOneWidget);
     expect(find.text('Quick Cardio Blast'), findsNothing);
 
     // Search matches the Spanish and the English (API) text.
@@ -194,7 +195,7 @@ void main() {
     await chooseLanguage(t, AppLanguage.en);
     await openTab(t, 'Routines');
     expect(find.text('Quick Cardio Blast'), findsOneWidget);
-    expect(find.text('Dumbbells'), findsOneWidget);
+    expect(find.text('Strength · Dumbbells'), findsOneWidget);
     expect(find.text('Cardio exprés'), findsNothing);
     await t.tap(find.text('Quick Cardio Blast'));
     await t.pumpAndSettle();

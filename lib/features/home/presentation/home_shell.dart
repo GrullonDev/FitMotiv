@@ -29,7 +29,7 @@ class _HomeShellState extends State<HomeShell> {
         onOpenProgress: () => _select(2),
         onOpenProfile: () => _select(3),
       ),
-      const RoutinesScreen(),
+      RoutinesScreen(onOpenProfile: () => _select(3)),
       const ProgressScreen(),
       const ProfileScreen(),
     ];

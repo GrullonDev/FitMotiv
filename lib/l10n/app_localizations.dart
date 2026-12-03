@@ -855,12 +855,6 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get seeAll;
 
-  /// No description provided for @todaySection.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get todaySection;
-
   /// No description provided for @progressSubtitle.
   ///
   /// In en, this message translates to:

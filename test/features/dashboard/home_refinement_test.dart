@@ -77,11 +77,8 @@ void main() {
     t,
   ) async {
     await boot(t, homeServer(glasses: 10), locale: const Locale('es', 'GT'));
-    // es formats percentages with a (non-breaking) space: "125 %".
-    expect(
-      find.textContaining(RegExp(r'^125\s?% de la meta diaria$')),
-      findsOneWidget,
-    );
+    // es-GT formats percentages with a non-breaking space (CLDR).
+    expect(find.text('125\u00a0% de la meta diaria'), findsOneWidget);
     expect(find.text('10 de 8 vasos'), findsOneWidget);
     final colors = segmentColors(t);
     expect(colors, hasLength(8));

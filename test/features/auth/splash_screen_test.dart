@@ -2,9 +2,12 @@
 // large text, while the stored session is still being checked.
 import 'package:dio/dio.dart';
 import 'package:fit_motiv/core/config/app_config.dart';
+import 'package:fit_motiv/features/auth/presentation/splash_screen.dart';
+import 'package:fit_motiv/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
 
 import '../../app/full_stack_test.dart' show FakeServer, Harness;
 import '../../helpers/app_fonts.dart';
@@ -138,4 +141,28 @@ void main() {
       await finish(t);
     });
   }
+
+  testWidgets('a failed version read hides the pill', (t) async {
+    await t.pumpWidget(
+      Provider<AppConfig>.value(
+        // Unconfigured: the session check stops without calling the API.
+        value: const AppConfig(
+          apiBaseUrl: '',
+          environment: AppEnvironment.prod,
+          httpLogging: false,
+        ),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SplashScreen(
+            readVersion: () => Future<String>.error(StateError('no info')),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const Key('splash_version')), findsNothing);
+    expect(find.text('FitMotiv'), findsOneWidget);
+  });
 }

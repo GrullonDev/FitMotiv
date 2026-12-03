@@ -1,6 +1,7 @@
 import 'package:fit_motiv/core/theme/app_tokens.dart';
 import 'package:fit_motiv/core/widgets/app_components.dart';
 import 'package:fit_motiv/core/widgets/state_views.dart';
+import 'package:fit_motiv/features/home/presentation/header_avatar.dart';
 import 'package:fit_motiv/features/routines/domain/builtin_catalog.dart';
 import 'package:fit_motiv/features/routines/domain/workout.dart';
 import 'package:fit_motiv/features/routines/presentation/routine_card.dart';
@@ -15,7 +16,9 @@ import 'package:provider/provider.dart';
 /// catalog; the category filter is applied by the API
 /// (`WorkoutProvider.load(category:)`).
 class RoutinesScreen extends StatefulWidget {
-  const RoutinesScreen({super.key});
+  const RoutinesScreen({super.key, this.onOpenProfile});
+
+  final VoidCallback? onOpenProfile;
 
   @override
   State<RoutinesScreen> createState() => _RoutinesScreenState();
@@ -92,6 +95,7 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final provider = context.watch<WorkoutProvider>();
 
     final levels =
@@ -161,7 +165,7 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
         ),
         sliver: SliverList.separated(
           itemCount: visible.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm + 4),
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm + 2),
           itemBuilder: (context, index) => RoutineCard(
             workout: visible[index],
             onTap: () => _open(visible[index]),
@@ -191,14 +195,20 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                     ScreenHeader(
                       title: l10n.routines,
                       subtitle: l10n.routinesSubtitle,
+                      trailing: HeaderAvatar(onTap: widget.onOpenProfile),
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.md - AppSpacing.xs),
                     TextField(
                       key: const Key('routine_search'),
                       controller: _search,
                       onChanged: _setQuery,
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
+                        isDense: true,
+                        border: _pillBorder(scheme.outline),
+                        // outline keeps the field boundary above 3:1 on the fill.
+                        enabledBorder: _pillBorder(scheme.outline),
+                        focusedBorder: _pillBorder(scheme.primary, width: 2),
                         hintText: l10n.searchWorkouts,
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _query.isEmpty
@@ -285,6 +295,12 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
     );
   }
 }
+
+OutlineInputBorder _pillBorder(Color color, {double width = 1}) =>
+    OutlineInputBorder(
+      borderRadius: BorderRadius.circular(999),
+      borderSide: BorderSide(color: color, width: width),
+    );
 
 /// Horizontally scrolling filter row with an accessible group label.
 class _ChipRow extends StatelessWidget {
