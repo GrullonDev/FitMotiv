@@ -485,6 +485,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openSourceLicenses => 'Licencias de código abierto';
 
   @override
+  String get appVersion => 'Versión de la app';
+
+  @override
   String get language => 'Idioma';
 
   @override

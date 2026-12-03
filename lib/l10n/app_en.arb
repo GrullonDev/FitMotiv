@@ -278,6 +278,10 @@
     "description": "Progress stat: number of logged workout sessions"
   },
   "openSourceLicenses": "Open-source licenses",
+  "appVersion": "App version",
+  "@appVersion": {
+    "description": "Profile: label above the installed version, e.g. 1.0.0+1"
+  },
   "@openSourceLicenses": {
     "description": "Profile: opens the licenses page (packages and bundled fonts)"
   },

@@ -927,6 +927,12 @@ abstract class AppLocalizations {
   /// **'Open-source licenses'**
   String get openSourceLicenses;
 
+  /// Profile: label above the installed version, e.g. 1.0.0+1
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get appVersion;
+
   /// Profile: heading of the app language setting
   ///
   /// In en, this message translates to:

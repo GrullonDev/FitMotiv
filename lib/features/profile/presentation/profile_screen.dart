@@ -1,12 +1,13 @@
 import 'package:fit_motiv/core/app/app_routes.dart';
 import 'package:fit_motiv/features/auth/presentation/auth_provider.dart';
+import 'package:fit_motiv/features/profile/presentation/app_version_tile.dart';
 import 'package:fit_motiv/features/profile/presentation/language_section.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Profile: identity from `GET /users/me`, app language, licenses and
-/// logout.
+/// Profile: identity from `GET /users/me`, app language, licenses, the
+/// installed app version and logout.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -89,15 +90,20 @@ class ProfileScreen extends StatelessWidget {
           const Card(child: LanguageSection()),
           const SizedBox(height: 12),
           Card(
-            child: ListTile(
-              key: const Key('open_licenses'),
-              leading: const Icon(Icons.description_outlined),
-              title: Text(l10n.openSourceLicenses),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => showLicensePage(
-                context: context,
-                applicationName: l10n.appTitle,
-              ),
+            child: Column(
+              children: [
+                ListTile(
+                  key: const Key('open_licenses'),
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text(l10n.openSourceLicenses),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: l10n.appTitle,
+                  ),
+                ),
+                const AppVersionTile(),
+              ],
             ),
           ),
           const SizedBox(height: 24),

@@ -33,6 +33,7 @@ dependencies:
 
   material_ui: ^1.11.1
   cupertino_ui: any
+  package_info_plus: ^9.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
