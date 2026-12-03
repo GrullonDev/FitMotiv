@@ -52,7 +52,10 @@ Future<void> configureDependencies({
     ),
   );
   sl.registerLazySingleton<WorkoutRepository>(
-    () => WorkoutApiDatasource(sl<ApiClient>()),
+    () => WorkoutApiDatasource(
+      sl<ApiClient>(),
+      languageCode: () => sl<LocaleController>().languageTag,
+    ),
   );
   sl.registerLazySingleton<ProgressRepository>(
     () => ProgressApiDatasource(sl<ApiClient>()),

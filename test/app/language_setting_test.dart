@@ -135,7 +135,7 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, 'Rutinas');
-    await t.tap(find.text('Quick Cardio Blast'));
+    await t.tap(find.text('Cardio exprés'));
     await t.pumpAndSettle();
     expect(detailLanguages, ['es']);
 
@@ -143,6 +143,14 @@ void main() {
     language.deviceLocalesChanged();
     await t.pumpAndSettle();
     expect(detailLanguages, ['es', 'en']);
+    // The detail title follows the reloaded workout.
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Quick Cardio Blast'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('unsupported device language falls back to English', (t) async {

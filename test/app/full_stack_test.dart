@@ -209,7 +209,13 @@ class Harness {
         datasource: AuthApiDatasource(client),
         tokenStorage: storage,
       ),
-      workoutRepository: WorkoutApiDatasource(client),
+      workoutRepository: WorkoutApiDatasource(
+        client,
+        languageCode: () =>
+            (language?.locale ??
+                    LocaleController.resolve(AppLanguage.system, [locale]))
+                .languageCode,
+      ),
       progressRepository: ProgressApiDatasource(client),
       waterRepository: WaterApiDatasource(client),
       quoteRepository: QuoteApiRepository(client),

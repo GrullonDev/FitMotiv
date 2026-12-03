@@ -48,7 +48,14 @@ class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        // Follows the loaded workout, so it changes with the app language.
+        title: FutureBuilder<Workout>(
+          future: _future,
+          builder: (context, snapshot) =>
+              Text(snapshot.data?.name ?? widget.title),
+        ),
+      ),
       body: FutureBuilder<Workout>(
         future: _future,
         builder: (context, snapshot) {

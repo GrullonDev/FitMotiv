@@ -115,7 +115,7 @@ class WorkoutSessionController extends ChangeNotifier {
     try {
       await _progress.logSession(
         workoutId: workout.id.isEmpty ? null : workout.id,
-        workoutName: workout.name,
+        workoutName: workout.sourceName,
         durationMinutes: durationMinutes,
         caloriesBurned: estimatedCalories,
       );

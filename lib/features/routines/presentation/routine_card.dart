@@ -1,5 +1,6 @@
 import 'package:fit_motiv/core/theme/app_tokens.dart';
 import 'package:fit_motiv/core/widgets/app_components.dart';
+import 'package:fit_motiv/features/routines/domain/builtin_catalog.dart';
 import 'package:fit_motiv/features/routines/domain/workout.dart';
 import 'package:fit_motiv/features/routines/presentation/workout_labels.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
@@ -19,7 +20,11 @@ class RoutineCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final level = difficultyLevel(workout.difficulty);
-    final equipment = realEquipment(workout.equipment);
+    final language = Localizations.localeOf(context).languageCode;
+    final equipment = [
+      for (final item in realEquipment(workout.equipment))
+        BuiltinCatalog.equipmentName(item, language),
+    ];
     final (levelBg, levelFg) = switch (level) {
       1 => (scheme.secondaryContainer, scheme.onSecondaryContainer),
       2 => (scheme.tertiaryContainer, scheme.onTertiaryContainer),

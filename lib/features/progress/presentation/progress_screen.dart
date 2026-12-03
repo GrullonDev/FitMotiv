@@ -6,6 +6,7 @@ import 'package:fit_motiv/core/widgets/state_views.dart';
 import 'package:fit_motiv/features/progress/domain/progress_models.dart';
 import 'package:fit_motiv/features/progress/domain/weekly_activity.dart';
 import 'package:fit_motiv/features/progress/presentation/progress_provider.dart';
+import 'package:fit_motiv/features/routines/domain/builtin_catalog.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -670,7 +671,12 @@ class _SessionsTab extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          session.workoutName,
+                          // Stored with the catalog's English name; shown
+                          // in the app language. Other names stay as-is.
+                          BuiltinCatalog.workoutName(
+                            session.workoutName,
+                            Localizations.localeOf(context).languageCode,
+                          ),
                           style: theme.textTheme.titleMedium,
                         ),
                         Text(

@@ -1,6 +1,7 @@
 import 'package:fit_motiv/core/theme/app_tokens.dart';
 import 'package:fit_motiv/core/widgets/app_components.dart';
 import 'package:fit_motiv/core/widgets/state_views.dart';
+import 'package:fit_motiv/features/routines/domain/builtin_catalog.dart';
 import 'package:fit_motiv/features/routines/domain/workout.dart';
 import 'package:fit_motiv/features/routines/presentation/routine_card.dart';
 import 'package:fit_motiv/features/routines/presentation/routine_detail_screen.dart';
@@ -57,15 +58,21 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
       _query,
     ).split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
     if (terms.isEmpty) return true;
+    final language = Localizations.localeOf(context).languageCode;
+    // Localized and API (English) text both match, so a routine is found by
+    // either name whatever the app language.
     final haystack = foldForSearch(
       [
         w.name,
+        w.sourceName,
         w.description,
         w.category,
         categoryLabel(l10n, w.category),
         w.difficulty,
         difficultyLabel(l10n, w.difficulty),
         ...w.equipment,
+        for (final item in w.equipment)
+          BuiltinCatalog.equipmentName(item, language),
       ].join(' '),
     );
     return terms.every(haystack.contains);
