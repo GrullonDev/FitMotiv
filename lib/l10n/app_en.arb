@@ -51,7 +51,6 @@
       }
     }
   },
-  "quoteOfflineFallback": "Offline quote (server unavailable)",
   "quoteOfTheDay": "Quote of the Day",
   "workoutOfTheDay": "Workout of the Day",
   "noWorkoutOfDay": "No workout of the day yet",

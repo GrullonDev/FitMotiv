@@ -105,9 +105,6 @@ class FakeServer {
       }
       return page(workouts);
     }
-    if (p.endsWith('/quotes/random')) {
-      return ok({'text': 'Keep going', 'author': 'QA'});
-    }
     // Everything below requires auth.
     if (p.endsWith('/users/me') && meNetworkError) {
       connectionError(o);
@@ -155,7 +152,9 @@ class Harness {
     String? refresh,
     this.locale = const Locale('en'),
     this.language,
-  }) : storage = InMemoryTokenStorage(
+    DateTime Function()? clock,
+  }) : quotes = BundledQuoteRepository(clock: clock),
+       storage = InMemoryTokenStorage(
          accessToken: access,
          refreshToken: refresh,
        );
@@ -166,6 +165,9 @@ class Harness {
 
   /// App language controller; when set it also drives `Accept-Language`.
   final LocaleController? language;
+
+  /// Daily quote source; its clock decides the local day.
+  final BundledQuoteRepository quotes;
   final notifier = SessionExpiryNotifier();
   int expiredNotifications = 0;
 
@@ -218,7 +220,7 @@ class Harness {
       ),
       progressRepository: ProgressApiDatasource(client),
       waterRepository: WaterApiDatasource(client),
-      quoteRepository: QuoteApiRepository(client),
+      quoteRepository: quotes,
       sessionExpiry: notifier,
       localeController: language,
       locale: locale,
@@ -745,18 +747,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('This workout has no exercises yet.'), findsOneWidget);
     expect(find.byKey(const Key('start_workout')), findsNothing);
-  });
-
-  testWidgets('quote API down -> bundled quote is labelled as offline', (
-    t,
-  ) async {
-    final s = FakeServer();
-    s.overrides['/quotes/random'] = (_) => err(503, 'down');
-    final h = Harness(s, access: s.access, refresh: s.refresh);
-    await t.pumpWidget(h.build());
-    await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.byKey(const Key('quote_fallback')), 200);
-    expect(find.text('Offline quote (server unavailable)'), findsOneWidget);
   });
 
   test('QA15 late 401 after a rejected refresh notifies only once', () async {

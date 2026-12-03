@@ -152,9 +152,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quoteOfflineFallback => 'Offline quote (server unavailable)';
-
-  @override
   String get quoteOfTheDay => 'Quote of the Day';
 
   @override

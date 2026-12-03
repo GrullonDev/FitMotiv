@@ -16,8 +16,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Home / Today: greeting, the next workout, hydration, a progress snapshot
-/// and the quote of the day.
+/// Home / Today: greeting, the quote of the day, the next workout, hydration
+/// and a progress snapshot.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, this.onOpenRoutines, this.onOpenProgress});
 
@@ -81,6 +81,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: theme.textTheme.displaySmall,
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            const _QuoteCard(),
             const SizedBox(height: AppSpacing.lg),
             _NextWorkoutCard(onOpenRoutines: widget.onOpenRoutines),
             const SizedBox(height: AppSpacing.lg),
@@ -97,8 +99,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
             ),
             const _ProgressSnapshot(),
-            const SizedBox(height: AppSpacing.lg),
-            const _QuoteCard(),
           ],
         ),
       ),
@@ -309,6 +309,7 @@ class _ProgressSnapshot extends StatelessWidget {
   }
 }
 
+/// Compact card with today's quote, in the current app language.
 class _QuoteCard extends StatelessWidget {
   const _QuoteCard();
 
@@ -319,48 +320,42 @@ class _QuoteCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final quote = context.watch<DashboardProvider>().quote;
     if (quote == null) return const SizedBox.shrink();
+    final text = quote.textFor(Localizations.localeOf(context).languageCode);
     final fg = scheme.onTertiaryContainer;
     return AppCard(
+      key: const Key('daily_quote'),
       color: scheme.tertiaryContainer,
-      padding: const EdgeInsets.all(AppSpacing.lg - 4),
-      child: Column(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + 4,
+      ),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.format_quote_rounded, color: fg),
-              const SizedBox(width: AppSpacing.xs + 2),
-              Expanded(
-                child: Text(
+          ExcludeSemantics(
+            child: Icon(Icons.format_quote_rounded, color: fg, size: 28),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   l10n.quoteOfTheDay,
-                  style: theme.textTheme.labelLarge?.copyWith(color: fg),
+                  style: theme.textTheme.labelMedium?.copyWith(color: fg),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            '"${quote.text}"',
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w600,
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  text,
+                  key: ValueKey('daily_quote_${quote.id}'),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
-          if (quote.author.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              '— ${quote.author}',
-              style: theme.textTheme.bodyMedium?.copyWith(color: fg),
-            ),
-          ],
-          if (quote.isFallback) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.quoteOfflineFallback,
-              key: const Key('quote_fallback'),
-              style: theme.textTheme.labelSmall?.copyWith(color: fg),
-            ),
-          ],
         ],
       ),
     );

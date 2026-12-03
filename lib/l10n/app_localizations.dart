@@ -363,12 +363,6 @@ abstract class AppLocalizations {
   /// **'Hello, {name}!'**
   String greeting(String name);
 
-  /// No description provided for @quoteOfflineFallback.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline quote (server unavailable)'**
-  String get quoteOfflineFallback;
-
   /// No description provided for @quoteOfTheDay.
   ///
   /// In en, this message translates to:

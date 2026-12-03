@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:fit_motiv/features/dashboard/data/quote_repository.dart';
+import 'package:fit_motiv/features/dashboard/domain/daily_quotes.dart';
 import 'package:fit_motiv/features/dashboard/presentation/dashboard_provider.dart';
 import 'package:fit_motiv/features/routines/domain/workout.dart';
 import 'package:fit_motiv/features/routines/presentation/workout_provider.dart';
@@ -34,7 +35,7 @@ class _ControlledRepo implements WorkoutRepository {
 
 class _Quotes implements QuoteRepository {
   @override
-  Future<Quote> getDailyQuote() async => const Quote('q');
+  DailyQuote today() => const DailyQuote(id: 'q', en: 'q', es: 'q');
 }
 
 Workout w(String name) => Workout(id: 'w1', name: name, category: 'cardio');

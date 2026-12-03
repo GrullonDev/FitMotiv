@@ -44,7 +44,6 @@
   "progress": "Progreso",
   "profile": "Perfil",
   "greeting": "¡Hola, {name}!",
-  "quoteOfflineFallback": "Frase sin conexión (servidor no disponible)",
   "quoteOfTheDay": "Frase del Día",
   "workoutOfTheDay": "Entrenamiento del Día",
   "noWorkoutOfDay": "Aún no hay entrenamiento del día",

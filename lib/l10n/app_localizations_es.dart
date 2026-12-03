@@ -153,10 +153,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get quoteOfflineFallback =>
-      'Frase sin conexión (servidor no disponible)';
-
-  @override
   String get quoteOfTheDay => 'Frase del Día';
 
   @override

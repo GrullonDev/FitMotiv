@@ -63,7 +63,5 @@ Future<void> configureDependencies({
   sl.registerLazySingleton<WaterRepository>(
     () => WaterApiDatasource(sl<ApiClient>()),
   );
-  sl.registerLazySingleton<QuoteRepository>(
-    () => QuoteApiRepository(sl<ApiClient>()),
-  );
+  sl.registerLazySingleton<QuoteRepository>(BundledQuoteRepository.new);
 }

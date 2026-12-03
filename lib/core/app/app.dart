@@ -117,6 +117,12 @@ class _FitMotivAppState extends State<FitMotivApp> with WidgetsBindingObserver {
   void didChangeLocales(List<Locale>? locales) =>
       _language.deviceLocalesChanged();
 
+  /// Back in the foreground after local midnight: show the new day's quote.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _dashboard.refreshQuoteForToday();
+  }
+
   /// Data fetched in the previous language is reloaded; responses still in
   /// flight for it are discarded by the providers.
   void _onLocaleChanged() {
