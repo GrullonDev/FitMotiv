@@ -38,6 +38,8 @@ void main() {
         100,
         scrollable: find.byType(Scrollable).last,
       );
+      await t.ensureVisible(find.byKey(const Key('open_licenses')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('open_licenses')));
       // LicensePage reads the registry and parses licences off the fake
       // clock, so let real time pass until the list replaces the spinner.

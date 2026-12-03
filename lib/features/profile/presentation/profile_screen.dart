@@ -1,10 +1,12 @@
 import 'package:fit_motiv/core/app/app_routes.dart';
 import 'package:fit_motiv/features/auth/presentation/auth_provider.dart';
+import 'package:fit_motiv/features/profile/presentation/language_section.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Minimal profile: identity from `GET /users/me` and logout.
+/// Profile: identity from `GET /users/me`, app language, licenses and
+/// logout.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -83,6 +85,8 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          const Card(child: LanguageSection()),
           const SizedBox(height: 12),
           Card(
             child: ListTile(

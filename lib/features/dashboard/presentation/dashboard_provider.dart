@@ -45,7 +45,8 @@ class DashboardProvider extends ChangeNotifier implements UserScoped {
       workoutError = e;
     }
     final quote = await quoteFuture;
-    // Discard results of a load started before sign-out.
+    // Discard results of a load started before sign-out or superseded by a
+    // language change.
     if (generation != _generation) return;
     _workoutOfTheDay = workout;
     _workoutError = workoutError;
@@ -53,6 +54,14 @@ class DashboardProvider extends ChangeNotifier implements UserScoped {
     _hasLoaded = true;
     _isLoading = false;
     notifyListeners();
+  }
+
+  /// Reloads after a language change; a load still in flight for the
+  /// previous language is discarded. Nothing happens before the first load.
+  Future<void> refreshForLocale() async {
+    if (!_hasLoaded && !_isLoading) return;
+    _generation++;
+    await load();
   }
 
   @override

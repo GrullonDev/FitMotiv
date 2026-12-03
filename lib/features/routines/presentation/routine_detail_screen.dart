@@ -23,11 +23,18 @@ class RoutineDetailScreen extends StatefulWidget {
 
 class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
   late Future<Workout> _future;
+  Locale? _locale;
 
   @override
-  void initState() {
-    super.initState();
-    _future = _load();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // First build and every language change: fetch the detail in the
+    // current language (Accept-Language) instead of keeping the old one.
+    final locale = Localizations.localeOf(context);
+    if (locale != _locale) {
+      _locale = locale;
+      _future = _load();
+    }
   }
 
   Future<Workout> _load() =>

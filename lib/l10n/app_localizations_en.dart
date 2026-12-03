@@ -480,4 +480,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Open-source licenses';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String languageSystemResolved(String language) {
+    return 'Device language ($language)';
+  }
 }

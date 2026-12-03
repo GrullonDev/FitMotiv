@@ -926,6 +926,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open-source licenses'**
   String get openSourceLicenses;
+
+  /// Profile: heading of the app language setting
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// Language option that follows the device language
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// Explains System mode; language is the resolved language name in its own language, e.g. Español
+  ///
+  /// In en, this message translates to:
+  /// **'Device language ({language})'**
+  String languageSystemResolved(String language);
 }
 
 class _AppLocalizationsDelegate

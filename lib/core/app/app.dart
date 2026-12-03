@@ -1,6 +1,7 @@
 import 'package:fit_motiv/core/app/app_routes.dart';
 import 'package:fit_motiv/core/app/app_theme.dart';
 import 'package:fit_motiv/core/config/app_config.dart';
+import 'package:fit_motiv/core/l10n/app_language.dart';
 import 'package:fit_motiv/core/session/session_expiry_notifier.dart';
 import 'package:fit_motiv/core/state/user_scoped.dart';
 import 'package:fit_motiv/features/auth/domain/auth_repository.dart';
@@ -33,6 +34,7 @@ class FitMotivApp extends StatefulWidget {
     required this.waterRepository,
     required this.quoteRepository,
     required this.sessionExpiry,
+    this.localeController,
     this.locale,
   });
 
@@ -44,14 +46,19 @@ class FitMotivApp extends StatefulWidget {
   final QuoteRepository quoteRepository;
   final SessionExpiryNotifier sessionExpiry;
 
-  /// Forces a locale (tests); null follows the device.
+  /// App language (Profile > Language). When null, a non-persistent
+  /// controller in system mode is created.
+  final LocaleController? localeController;
+
+  /// Device locale to resolve in system mode when [localeController] is
+  /// null (tests); null reads the platform locales.
   final Locale? locale;
 
   @override
   State<FitMotivApp> createState() => _FitMotivAppState();
 }
 
-class _FitMotivAppState extends State<FitMotivApp> {
+class _FitMotivAppState extends State<FitMotivApp> with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   final _routeTracker = RouteTracker();
@@ -61,11 +68,23 @@ class _FitMotivAppState extends State<FitMotivApp> {
   late final ProgressProvider _progress;
   late final HydrationProvider _hydration;
   late final DashboardProvider _dashboard;
+  late final LocaleController _language;
+  late final bool _ownsLanguage;
   bool _wasAuthenticated = false;
 
   @override
   void initState() {
     super.initState();
+    _ownsLanguage = widget.localeController == null;
+    final deviceLocale = widget.locale;
+    _language =
+        widget.localeController ??
+        LocaleController(
+          store: MemoryLanguageStore(),
+          deviceLocales: deviceLocale == null ? null : () => [deviceLocale],
+        );
+    _language.localeChanges.addListener(_onLocaleChanged);
+    WidgetsBinding.instance.addObserver(this);
     _auth = AuthProvider(repository: widget.authRepository)
       ..addListener(_onAuthChanged);
     _workouts = WorkoutProvider(repository: widget.workoutRepository);
@@ -80,6 +99,9 @@ class _FitMotivAppState extends State<FitMotivApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _language.localeChanges.removeListener(_onLocaleChanged);
+    if (_ownsLanguage) _language.dispose();
     widget.sessionExpiry.removeListener(_onSessionExpired);
     _auth
       ..removeListener(_onAuthChanged)
@@ -89,6 +111,17 @@ class _FitMotivAppState extends State<FitMotivApp> {
     _hydration.dispose();
     _dashboard.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) =>
+      _language.deviceLocalesChanged();
+
+  /// Data fetched in the previous language is reloaded; responses still in
+  /// flight for it are discarded by the providers.
+  void _onLocaleChanged() {
+    _workouts.refreshForLocale();
+    _dashboard.refreshForLocale();
   }
 
   void _onAuthChanged() {
@@ -136,6 +169,7 @@ class _FitMotivAppState extends State<FitMotivApp> {
     return MultiProvider(
       providers: [
         Provider<AppConfig>.value(value: widget.config),
+        ChangeNotifierProvider<LocaleController>.value(value: _language),
         Provider<ProgressRepository>.value(value: widget.progressRepository),
         ChangeNotifierProvider<AuthProvider>.value(value: _auth),
         ChangeNotifierProvider<WorkoutProvider>.value(value: _workouts),
@@ -143,31 +177,37 @@ class _FitMotivAppState extends State<FitMotivApp> {
         ChangeNotifierProvider<HydrationProvider>.value(value: _hydration),
         ChangeNotifierProvider<DashboardProvider>.value(value: _dashboard),
       ],
-      child: MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-        debugShowCheckedModeBanner: kDebugMode,
-        navigatorKey: _navigatorKey,
-        scaffoldMessengerKey: _messengerKey,
-        navigatorObservers: [_routeTracker],
-        locale: widget.locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        // material_ui ships its own Material/Cupertino/Widgets delegates; the
-        // legacy flutter_localizations delegates target package:flutter's
-        // deprecated Material types and must not be used here.
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        initialRoute: AppRoutes.splash,
-        routes: {
-          AppRoutes.splash: (_) => const SplashScreen(),
-          AppRoutes.login: (_) => const LoginScreen(),
-          AppRoutes.register: (_) => const RegisterScreen(),
-          AppRoutes.home: (_) => const HomeShell(),
-        },
+      child: Consumer<LocaleController>(
+        builder: (context, language, _) => _buildApp(language.locale),
       ),
+    );
+  }
+
+  Widget _buildApp(Locale locale) {
+    return MaterialApp(
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+      debugShowCheckedModeBanner: kDebugMode,
+      navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: _messengerKey,
+      navigatorObservers: [_routeTracker],
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      // material_ui ships its own Material/Cupertino/Widgets delegates; the
+      // legacy flutter_localizations delegates target package:flutter's
+      // deprecated Material types and must not be used here.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      initialRoute: AppRoutes.splash,
+      routes: {
+        AppRoutes.splash: (_) => const SplashScreen(),
+        AppRoutes.login: (_) => const LoginScreen(),
+        AppRoutes.register: (_) => const RegisterScreen(),
+        AppRoutes.home: (_) => const HomeShell(),
+      },
     );
   }
 }

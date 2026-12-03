@@ -60,6 +60,14 @@ class WorkoutProvider extends ChangeNotifier implements UserScoped {
     }
   }
 
+  /// Reloads the catalog after a language change (same category filter).
+  /// A new load bumps the generation, so responses still in flight for the
+  /// previous language are discarded. Nothing happens before the first load.
+  Future<void> refreshForLocale() async {
+    if (!_hasLoaded && !_isLoading) return;
+    await load(category: _category);
+  }
+
   @override
   void resetForSignOut() {
     _generation++;

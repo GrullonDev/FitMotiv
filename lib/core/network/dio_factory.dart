@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fit_motiv/core/config/app_config.dart';
+import 'package:fit_motiv/core/network/accept_language_interceptor.dart';
 import 'package:fit_motiv/core/network/auth_interceptor.dart';
 import 'package:fit_motiv/core/storage/token_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/foundation.dart';
 Dio createDio({
   required AppConfig config,
   required TokenStorage tokenStorage,
+  String Function()? languageTag,
   void Function()? onSessionExpired,
 }) {
   final dio = Dio(
@@ -21,6 +23,9 @@ Dio createDio({
     ),
   );
 
+  if (languageTag != null) {
+    dio.interceptors.add(AcceptLanguageInterceptor(languageTag));
+  }
   dio.interceptors.add(
     AuthInterceptor(
       tokenStorage: tokenStorage,

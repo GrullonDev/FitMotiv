@@ -280,5 +280,22 @@
   "openSourceLicenses": "Open-source licenses",
   "@openSourceLicenses": {
     "description": "Profile: opens the licenses page (packages and bundled fonts)"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Profile: heading of the app language setting"
+  },
+  "languageSystem": "System",
+  "@languageSystem": {
+    "description": "Language option that follows the device language"
+  },
+  "languageSystemResolved": "Device language ({language})",
+  "@languageSystemResolved": {
+    "description": "Explains System mode; language is the resolved language name in its own language, e.g. Español",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
   }
 }

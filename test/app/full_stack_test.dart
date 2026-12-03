@@ -6,6 +6,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:fit_motiv/core/app/app.dart';
 import 'package:fit_motiv/core/config/app_config.dart';
+import 'package:fit_motiv/core/l10n/app_language.dart';
+import 'package:fit_motiv/core/network/accept_language_interceptor.dart';
 import 'package:fit_motiv/core/network/api_client.dart';
 import 'package:fit_motiv/core/network/auth_interceptor.dart';
 import 'package:fit_motiv/core/network/dio_factory.dart';
@@ -65,11 +67,15 @@ class FakeServer {
   bool hasRandomWorkout = false;
   final paths = <String>[];
 
+  /// `Accept-Language` of each request, in order (null when absent).
+  final languages = <String?>[];
+
   bool _authed(RequestOptions o) =>
       o.headers['Authorization'] == 'Bearer $access';
 
   Future<ResponseBody> handle(RequestOptions o) async {
     paths.add('${o.method} ${o.path}');
+    languages.add(o.headers[AcceptLanguageInterceptor.header] as String?);
     for (final e in overrides.entries) {
       if (o.path.endsWith(e.key)) return e.value(o);
     }
@@ -129,12 +135,26 @@ class FakeServer {
   }
 }
 
+/// Scrolls Profile to the logout button and taps it.
+Future<void> tapLogout(WidgetTester t) async {
+  final button = find.byKey(const Key('logout_button'));
+  await t.scrollUntilVisible(
+    button,
+    100,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await t.ensureVisible(button);
+  await t.pumpAndSettle();
+  await t.tap(button);
+}
+
 class Harness {
   Harness(
     this.server, {
     String? access,
     String? refresh,
     this.locale = const Locale('en'),
+    this.language,
   }) : storage = InMemoryTokenStorage(
          accessToken: access,
          refreshToken: refresh,
@@ -143,6 +163,9 @@ class Harness {
   final FakeServer server;
   final InMemoryTokenStorage storage;
   final Locale locale;
+
+  /// App language controller; when set it also drives `Accept-Language`.
+  final LocaleController? language;
   final notifier = SessionExpiryNotifier();
   int expiredNotifications = 0;
 
@@ -160,6 +183,12 @@ class Harness {
         contentType: Headers.jsonContentType,
       ),
     )..httpClientAdapter = adapter;
+    final language = this.language;
+    if (language != null) {
+      dio.interceptors.add(
+        AcceptLanguageInterceptor(() => language.languageTag),
+      );
+    }
     dio.interceptors.add(
       AuthInterceptor(
         tokenStorage: storage,
@@ -185,6 +214,7 @@ class Harness {
       waterRepository: WaterApiDatasource(client),
       quoteRepository: QuoteApiRepository(client),
       sessionExpiry: notifier,
+      localeController: language,
       locale: locale,
     );
   }
@@ -337,7 +367,7 @@ void main() {
     s.refreshRejects = true;
     await t.tap(find.text('Profile'));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('logout_button')));
+    await tapLogout(t);
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('logout_confirm')));
     await t.pumpAndSettle();
@@ -457,7 +487,7 @@ void main() {
     final refreshAtLogout = h.storage.refreshToken;
     await t.tap(find.text('Profile'));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('logout_button')));
+    await tapLogout(t);
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('logout_confirm')));
     await t.pumpAndSettle();
@@ -477,7 +507,7 @@ void main() {
     h.storage.accessToken = 'acc-expired';
     await t.tap(find.text('Profile'));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('logout_button')));
+    await tapLogout(t);
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('logout_confirm')));
     await t.pumpAndSettle();
