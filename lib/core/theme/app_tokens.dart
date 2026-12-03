@@ -119,7 +119,7 @@ abstract final class AppRadii {
   static const lg = 16.0;
   static const xl = 24.0;
 
-  static final card = BorderRadius.circular(xl);
+  static final card = BorderRadius.circular(20);
   static final tile = BorderRadius.circular(lg);
   static final field = BorderRadius.circular(lg);
   static const pill = StadiumBorder();

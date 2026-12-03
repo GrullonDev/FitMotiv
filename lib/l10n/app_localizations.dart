@@ -944,6 +944,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device language ({language})'**
   String languageSystemResolved(String language);
+
+  /// Screen reader label of the avatar button in screen headers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile'**
+  String get openProfile;
 }
 
 class _AppLocalizationsDelegate

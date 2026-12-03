@@ -491,4 +491,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String languageSystemResolved(String language) {
     return 'Device language ($language)';
   }
+
+  @override
+  String get openProfile => 'Open profile';
 }

@@ -140,5 +140,6 @@
   "appVersion": "Versión de la app",
   "language": "Idioma",
   "languageSystem": "Sistema",
-  "languageSystemResolved": "Idioma del dispositivo ({language})"
+  "languageSystemResolved": "Idioma del dispositivo ({language})",
+  "openProfile": "Abrir perfil"
 }

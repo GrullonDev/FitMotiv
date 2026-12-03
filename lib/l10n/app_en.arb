@@ -300,5 +300,9 @@
         "type": "String"
       }
     }
+  },
+  "openProfile": "Open profile",
+  "@openProfile": {
+    "description": "Screen reader label of the avatar button in screen headers."
   }
 }

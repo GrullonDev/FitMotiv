@@ -9,7 +9,7 @@ class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.padding = const EdgeInsets.all(AppSpacing.md - AppSpacing.xs),
     this.color,
     this.onTap,
     this.semanticLabel,
@@ -46,31 +46,153 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Large screen title with an optional supporting line (replaces app bars
-/// on the top-level tabs).
+/// Compact screen title with an optional muted line above it (replaces app
+/// bars on the top-level tabs) and an optional [trailing] widget, usually a
+/// [InitialsAvatar].
 class ScreenHeader extends StatelessWidget {
-  const ScreenHeader({super.key, required this.title, this.subtitle});
+  const ScreenHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
 
   final String title;
   final String? subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (subtitle != null)
-          Text(
-            subtitle!,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              Semantics(
+                header: true,
+                child: Text(title, style: theme.textTheme.headlineMedium),
+              ),
+            ],
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: AppSpacing.sm),
+          trailing!,
+        ],
+      ],
+    );
+  }
+}
+
+/// Small coral circle with the user's initials. With [onTap] it is a button
+/// named [semanticLabel] (48 dp touch target); without it, decorative.
+class InitialsAvatar extends StatelessWidget {
+  const InitialsAvatar({
+    super.key,
+    required this.initials,
+    this.onTap,
+    this.semanticLabel,
+    this.size = 40,
+  });
+
+  final String initials;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final circle = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        initials,
+        // Fixed size: the circle does not grow with the text scale.
+        textScaler: TextScaler.noScaling,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontSize: size * 0.38,
+          color: theme.colorScheme.onPrimary,
+        ),
+      ),
+    );
+    if (onTap == null) return ExcludeSemantics(child: circle);
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkResponse(
+        onTap: onTap,
+        radius: kMinTouchTarget / 2,
+        child: SizedBox.square(
+          dimension: size < kMinTouchTarget ? kMinTouchTarget : size,
+          child: Center(child: circle),
+        ),
+      ),
+    );
+  }
+}
+
+/// Decorative soft glow painted behind the top of [child] (a radial
+/// gradient in [color]). Ignored by screen readers and touches.
+class TopGlow extends StatelessWidget {
+  const TopGlow({
+    super.key,
+    required this.color,
+    required this.child,
+    this.height = 280,
+    this.center = Alignment.topCenter,
+  });
+
+  final Color color;
+  final Widget child;
+  final double height;
+  final Alignment center;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: height,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: center,
+                    radius: 0.9,
+                    colors: [
+                      color.withValues(alpha: dark ? 0.22 : 0.14),
+                      color.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-        Semantics(
-          header: true,
-          child: Text(title, style: theme.textTheme.displaySmall),
         ),
+        child,
       ],
     );
   }
@@ -92,10 +214,7 @@ class SectionHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
             ),
           ),
           ?action,
@@ -155,7 +274,7 @@ class StatTile extends StatelessWidget {
     final (bg, fg) = tone.colors(theme.colorScheme);
     return MergeSemantics(
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.md - AppSpacing.xs),
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerLowest,
           borderRadius: AppRadii.tile,
@@ -166,9 +285,9 @@ class StatTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            IconBadge(icon: icon, background: bg, foreground: fg, size: 32),
+            IconBadge(icon: icon, background: bg, foreground: fg, size: 28),
             const SizedBox(height: AppSpacing.sm),
-            Text(value, style: theme.textTheme.titleLarge?.tabular),
+            Text(value, style: theme.textTheme.titleMedium?.tabular),
             Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(
