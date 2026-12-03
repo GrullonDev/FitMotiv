@@ -1,4 +1,5 @@
 import 'package:fit_motiv/core/app/app.dart';
+import 'package:fit_motiv/core/app/licenses.dart';
 import 'package:fit_motiv/core/config/app_config.dart';
 import 'package:fit_motiv/core/di/injection_container.dart';
 import 'package:fit_motiv/core/session/session_expiry_notifier.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerAppLicenses();
 
   final config = AppConfig.fromEnvironment();
   await configureDependencies(config: config);

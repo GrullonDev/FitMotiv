@@ -480,4 +480,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get totalSessions => 'Sesiones totales';
+
+  @override
+  String get openSourceLicenses => 'Licencias de código abierto';
 }

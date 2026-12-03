@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Design tokens from the FitMotiv Stitch design (light and dark palettes,
-/// typography, spacing, radii and motion). Screens use these through [Theme] and the
-/// shared widgets in `lib/core/widgets/`, not as raw values.
+/// typography, spacing, radii and motion). Screens use these through [Theme]
+/// and the shared widgets in `lib/core/widgets/`, not as raw values.
 abstract final class AppColors {
   static const lightScheme = ColorScheme(
     brightness: Brightness.light,

@@ -920,6 +920,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total sessions'**
   String get totalSessions;
+
+  /// Profile: opens the licenses page (packages and bundled fonts)
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get openSourceLicenses;
 }
 
 class _AppLocalizationsDelegate

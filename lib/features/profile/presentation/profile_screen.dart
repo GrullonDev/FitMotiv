@@ -83,6 +83,19 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('open_licenses'),
+              leading: const Icon(Icons.description_outlined),
+              title: Text(l10n.openSourceLicenses),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l10n.appTitle,
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           OutlinedButton.icon(
             key: const Key('logout_button'),

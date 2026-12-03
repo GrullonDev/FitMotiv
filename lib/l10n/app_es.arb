@@ -136,5 +136,6 @@
   "weekDayActive": "{day}: entrenamiento hecho",
   "weekDayInactive": "{day}: sin entrenamiento",
   "weekSummary": "{sessions, plural, =0{Aún no entrenas esta semana. Hoy es un buen día para empezar.} =1{1 entrenamiento · {minutes} min activos} other{{sessions} entrenamientos · {minutes} min activos}}",
-  "totalSessions": "Sesiones totales"
+  "totalSessions": "Sesiones totales",
+  "openSourceLicenses": "Licencias de código abierto"
 }

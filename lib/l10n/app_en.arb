@@ -276,5 +276,9 @@
   "totalSessions": "Total sessions",
   "@totalSessions": {
     "description": "Progress stat: number of logged workout sessions"
+  },
+  "openSourceLicenses": "Open-source licenses",
+  "@openSourceLicenses": {
+    "description": "Profile: opens the licenses page (packages and bundled fonts)"
   }
 }

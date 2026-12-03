@@ -345,11 +345,11 @@ class FormDialog extends StatelessWidget {
         horizontal: narrow ? AppSpacing.md : 40,
         vertical: AppSpacing.lg,
       ),
+      // Like AlertDialog: the route is named by the title's own node, so
+      // screen readers announce the title once, as a heading.
       child: Semantics(
         scopesRoute: true,
-        namesRoute: true,
         explicitChildNodes: true,
-        label: title,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
@@ -359,7 +359,9 @@ class FormDialog extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Semantics(
+                  container: true,
                   header: true,
+                  namesRoute: true,
                   child: Text(title, style: theme.textTheme.headlineSmall),
                 ),
                 const SizedBox(height: AppSpacing.md),
