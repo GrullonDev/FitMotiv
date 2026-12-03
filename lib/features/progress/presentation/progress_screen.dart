@@ -309,7 +309,7 @@ class _MiniStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: theme.textTheme.titleLarge),
+          Text(value, style: theme.textTheme.titleLarge?.tabular),
           Text(label, style: muted),
           if (detail != null) Text(detail!, style: muted),
         ],
@@ -507,7 +507,7 @@ class _WeightTab extends StatelessWidget {
                       children: [
                         Text(
                           l10n.weightWithUnit(entry.weight.toStringAsFixed(1)),
-                          style: theme.textTheme.titleLarge,
+                          style: theme.textTheme.titleLarge?.tabular,
                         ),
                         Text(
                           _formatDate(context, entry.recordedAt),
@@ -608,6 +608,7 @@ class _GoalsTab extends StatelessWidget {
                             _formatNumber(goal.targetValue),
                             goal.unit,
                           ),
+                          style: theme.textTheme.bodyMedium?.tabular,
                         ),
                         const SizedBox(height: AppSpacing.xs + 2),
                         LinearProgressIndicator(
@@ -727,11 +728,9 @@ class _WeightDialogState extends State<_WeightDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      // Title, fields and actions scroll together with large text.
-      scrollable: true,
-      title: Text(l10n.registerWeight),
-      content: Form(
+    return FormDialog(
+      title: l10n.registerWeight,
+      body: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -759,22 +758,20 @@ class _WeightDialogState extends State<_WeightDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          key: const Key('weight_save'),
-          onPressed: () {
-            if (!_formKey.currentState!.validate()) return;
-            Navigator.of(
-              context,
-            ).pop((_parsePositive(_weight.text)!, _notes.text.trim()));
-          },
-          child: Text(l10n.save),
-        ),
-      ],
+      primaryAction: FilledButton(
+        key: const Key('weight_save'),
+        onPressed: () {
+          if (!_formKey.currentState!.validate()) return;
+          Navigator.of(
+            context,
+          ).pop((_parsePositive(_weight.text)!, _notes.text.trim()));
+        },
+        child: Text(l10n.save),
+      ),
+      secondaryAction: TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(l10n.cancel),
+      ),
     );
   }
 }
@@ -813,11 +810,25 @@ class _GoalDialogState extends State<_GoalDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      // Title, fields and actions scroll together with large text.
-      scrollable: true,
-      title: Text(l10n.newGoal),
-      content: Form(
+    // With large text the target and unit fields are too narrow side by
+    // side, so they stack.
+    final stackFields = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final target = TextFormField(
+      controller: _target,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(labelText: l10n.targetValue),
+      validator: (v) {
+        if ((v ?? '').trim().isEmpty) return null;
+        return _parsePositive(v) == null ? l10n.invalidPositiveNumber : null;
+      },
+    );
+    final unit = TextFormField(
+      controller: _unit,
+      decoration: InputDecoration(labelText: l10n.unit),
+    );
+    return FormDialog(
+      title: l10n.newGoal,
+      body: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -836,57 +847,41 @@ class _GoalDialogState extends State<_GoalDialog> {
               decoration: InputDecoration(labelText: l10n.descriptionOptional),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _target,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(labelText: l10n.targetValue),
-                    validator: (v) {
-                      if ((v ?? '').trim().isEmpty) return null;
-                      return _parsePositive(v) == null
-                          ? l10n.invalidPositiveNumber
-                          : null;
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 96,
-                  child: TextFormField(
-                    controller: _unit,
-                    decoration: InputDecoration(labelText: l10n.unit),
-                  ),
-                ),
-              ],
-            ),
+            if (stackFields) ...[
+              target,
+              const SizedBox(height: 12),
+              unit,
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: target),
+                  const SizedBox(width: 12),
+                  SizedBox(width: 96, child: unit),
+                ],
+              ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          key: const Key('goal_save'),
-          onPressed: () {
-            if (!_formKey.currentState!.validate()) return;
-            Navigator.of(context).pop(
-              _GoalInput(
-                _title.text.trim(),
-                _description.text.trim(),
-                _parsePositive(_target.text) ?? 0,
-                _unit.text.trim(),
-              ),
-            );
-          },
-          child: Text(l10n.save),
-        ),
-      ],
+      primaryAction: FilledButton(
+        key: const Key('goal_save'),
+        onPressed: () {
+          if (!_formKey.currentState!.validate()) return;
+          Navigator.of(context).pop(
+            _GoalInput(
+              _title.text.trim(),
+              _description.text.trim(),
+              _parsePositive(_target.text) ?? 0,
+              _unit.text.trim(),
+            ),
+          );
+        },
+        child: Text(l10n.save),
+      ),
+      secondaryAction: TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(l10n.cancel),
+      ),
     );
   }
 }

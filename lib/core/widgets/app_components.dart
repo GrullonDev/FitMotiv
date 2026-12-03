@@ -168,7 +168,7 @@ class StatTile extends StatelessWidget {
           children: [
             IconBadge(icon: icon, background: bg, foreground: fg, size: 32),
             const SizedBox(height: AppSpacing.sm),
-            Text(value, style: theme.textTheme.titleLarge),
+            Text(value, style: theme.textTheme.titleLarge?.tabular),
             Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -306,6 +306,73 @@ class StatGrid extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Dialog for short forms (title, fields, primary and secondary buttons).
+///
+/// Unlike [AlertDialog], whose actions stay pinned below the content, the
+/// title, fields and buttons share one scroll view. With large text and the
+/// keyboard open (little height left) every field and the primary button can
+/// still be scrolled into reach, without limiting the user's text scaling.
+/// Buttons are full width and stacked, so long labels and large text fit.
+class FormDialog extends StatelessWidget {
+  const FormDialog({
+    super.key,
+    required this.title,
+    required this.body,
+    required this.primaryAction,
+    required this.secondaryAction,
+  });
+
+  final String title;
+  final Widget body;
+
+  /// Usually a [FilledButton] (e.g. Save).
+  final Widget primaryAction;
+
+  /// Usually a [TextButton] (e.g. Cancel).
+  final Widget secondaryAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final narrow = MediaQuery.sizeOf(context).width < 400;
+    return Dialog(
+      // Dialog already moves out of the keyboard (MediaQuery.viewInsets).
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: narrow ? AppSpacing.md : 40,
+        vertical: AppSpacing.lg,
+      ),
+      child: Semantics(
+        scopesRoute: true,
+        namesRoute: true,
+        explicitChildNodes: true,
+        label: title,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: theme.textTheme.headlineSmall),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                body,
+                const SizedBox(height: AppSpacing.lg),
+                primaryAction,
+                const SizedBox(height: AppSpacing.sm),
+                secondaryAction,
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

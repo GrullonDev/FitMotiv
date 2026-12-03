@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/app_fonts.dart';
 import '../helpers/fake_http.dart' show ok;
 import 'full_stack_test.dart' show FakeServer, Harness, err, page;
 
@@ -73,6 +74,9 @@ String countText(WidgetTester t) =>
     t.widget<Text>(find.byKey(const Key('routines_count'))).data!;
 
 void main() {
+  // Lay out with the real Montserrat metrics (overflow checks below).
+  setUpAll(loadAppFonts);
+
   testWidgets('Workouts: search, level filter, no results and clear', (
     t,
   ) async {
@@ -325,6 +329,90 @@ void main() {
     expect((posted['goal'] as Map)['title'], 'Correr 5 km');
     expect(t.takeException(), isNull);
   });
+
+  for (final (locale, progress, goals) in [
+    (const Locale('es', 'GT'), 'Progreso', 'Metas'),
+    (const Locale('en'), 'Progress', 'Goals'),
+  ]) {
+    for (final brightness in Brightness.values) {
+      testWidgets(
+        'Progress: forms stay usable at 3x text with the keyboard open '
+        '(${locale.languageCode}, ${brightness.name})',
+        (t) async {
+          t.view.physicalSize = const Size(320, 640);
+          t.view.devicePixelRatio = 1;
+          t.platformDispatcher.textScaleFactorTestValue = 3;
+          t.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(t.view.reset);
+          addTearDown(t.platformDispatcher.clearAllTestValues);
+          await boot(t, FakeServer(), locale: locale);
+          await openTab(t, progress);
+          await collapseProgressHeader(t);
+
+          for (final (tab, open, save, fieldCount) in [
+            (null, 'add_weight', 'weight_save', 2),
+            (goals, 'add_goal', 'goal_save', 4),
+          ]) {
+            if (tab != null) {
+              await t.tap(
+                find.descendant(
+                  of: find.byType(TabBar),
+                  matching: find.text(tab),
+                ),
+              );
+              await t.pumpAndSettle();
+              await collapseProgressHeader(t);
+            }
+            await t.tap(find.byKey(Key(open)));
+            await t.pumpAndSettle();
+            // Keyboard open: 300 of the 640 px are covered.
+            t.view.viewInsets = const FakeViewPadding(bottom: 300);
+            await t.pumpAndSettle();
+
+            final dialog = find.byType(Dialog);
+            expect(
+              MediaQuery.textScalerOf(t.element(dialog)).scale(10),
+              30,
+              reason: 'text scaling is preserved',
+            );
+            expect(t.getRect(dialog.last).bottom, lessThanOrEqualTo(640));
+            // Submit empty first: validation messages make the form taller.
+            final saveButton = find.byKey(Key(save));
+            await t.ensureVisible(saveButton);
+            await t.pumpAndSettle();
+            await t.tap(saveButton);
+            await t.pumpAndSettle();
+
+            final fields = find.descendant(
+              of: dialog,
+              matching: find.byType(TextFormField),
+            );
+            expect(fields, findsNWidgets(fieldCount));
+            for (var i = 0; i < fieldCount; i++) {
+              await t.ensureVisible(fields.at(i));
+              await t.pumpAndSettle();
+              expect(fields.at(i).hitTestable(), findsOneWidget);
+              expect(
+                t.getRect(fields.at(i)).bottom,
+                lessThanOrEqualTo(640 - 300),
+                reason: 'field $i is above the keyboard',
+              );
+            }
+            await t.ensureVisible(saveButton);
+            await t.pumpAndSettle();
+            expect(saveButton.hitTestable(), findsOneWidget);
+            expect(t.getRect(saveButton).bottom, lessThanOrEqualTo(340));
+            expect(t.takeException(), isNull);
+
+            Navigator.of(t.element(dialog)).pop();
+            t.view.resetViewInsets();
+            await t.pumpAndSettle();
+          }
+          expect(t.takeException(), isNull);
+        },
+      );
+    }
+  }
 
   testWidgets('Progress: pull-to-refresh reloads on every tab', (t) async {
     final s = FakeServer();

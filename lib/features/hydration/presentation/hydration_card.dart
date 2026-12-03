@@ -68,7 +68,7 @@ class HydrationCard extends StatelessWidget {
                       l10n.waterCount(glasses, water.dailyTarget),
                       key: const Key('water_count'),
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineSmall,
+                      style: theme.textTheme.headlineSmall?.tabular,
                     ),
                   ),
                 ),

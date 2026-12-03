@@ -2,10 +2,12 @@ import 'package:fit_motiv/core/theme/app_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Material 3 light/dark themes built from the Stitch design tokens
-/// ([AppColors], [AppRadii], [AppSpacing]).
+/// ([AppColors], [AppTypography], [AppRadii], [AppSpacing]).
 ///
-/// Text uses the platform font (SF Pro / Roboto) so nothing is downloaded at
-/// runtime; the Stitch type scale (sizes and weights) is applied below.
+/// All text uses the bundled Montserrat family: 400 for body text, 600 for
+/// labels and buttons, 700 for headings and 800 for display text and key
+/// metrics. Sizes follow the Stitch type scale; the user's text scaling is
+/// applied on top by Flutter.
 abstract final class AppTheme {
   static ThemeData light() => _build(AppColors.lightScheme);
 
@@ -14,47 +16,71 @@ abstract final class AppTheme {
   static TextTheme _textTheme(TextTheme base, ColorScheme scheme) {
     return base
         .copyWith(
+          displayLarge: base.displayLarge?.copyWith(
+            fontWeight: AppTypography.display,
+          ),
+          displayMedium: base.displayMedium?.copyWith(
+            fontWeight: AppTypography.display,
+          ),
           displaySmall: base.displaySmall?.copyWith(
             fontSize: 30,
             height: 36 / 30,
-            fontWeight: FontWeight.w800,
+            fontWeight: AppTypography.display,
             letterSpacing: -0.5,
+          ),
+          headlineLarge: base.headlineLarge?.copyWith(
+            fontWeight: AppTypography.heading,
           ),
           headlineMedium: base.headlineMedium?.copyWith(
             fontSize: 24,
             height: 30 / 24,
-            fontWeight: FontWeight.w700,
+            fontWeight: AppTypography.heading,
             letterSpacing: -0.25,
           ),
           headlineSmall: base.headlineSmall?.copyWith(
             fontSize: 20,
             height: 26 / 20,
-            fontWeight: FontWeight.w700,
+            fontWeight: AppTypography.heading,
           ),
           titleLarge: base.titleLarge?.copyWith(
             fontSize: 18,
             height: 24 / 18,
-            fontWeight: FontWeight.w700,
+            fontWeight: AppTypography.heading,
           ),
           titleMedium: base.titleMedium?.copyWith(
             fontSize: 16,
             height: 22 / 16,
-            fontWeight: FontWeight.w600,
+            fontWeight: AppTypography.heading,
           ),
-          bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, height: 24 / 16),
-          bodyMedium: base.bodyMedium?.copyWith(fontSize: 14, height: 20 / 14),
-          bodySmall: base.bodySmall?.copyWith(fontSize: 12, height: 16 / 12),
+          titleSmall: base.titleSmall?.copyWith(
+            fontWeight: AppTypography.heading,
+          ),
+          bodyLarge: base.bodyLarge?.copyWith(
+            fontSize: 16,
+            height: 24 / 16,
+            fontWeight: AppTypography.body,
+          ),
+          bodyMedium: base.bodyMedium?.copyWith(
+            fontSize: 14,
+            height: 20 / 14,
+            fontWeight: AppTypography.body,
+          ),
+          bodySmall: base.bodySmall?.copyWith(
+            fontSize: 12,
+            height: 16 / 12,
+            fontWeight: AppTypography.body,
+          ),
           labelLarge: base.labelLarge?.copyWith(
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: AppTypography.label,
           ),
           labelMedium: base.labelMedium?.copyWith(
             fontSize: 12,
-            fontWeight: FontWeight.w600,
+            fontWeight: AppTypography.label,
           ),
           labelSmall: base.labelSmall?.copyWith(
             fontSize: 11,
-            fontWeight: FontWeight.w600,
+            fontWeight: AppTypography.label,
             letterSpacing: 0.4,
           ),
         )
@@ -62,8 +88,16 @@ abstract final class AppTheme {
   }
 
   static ThemeData _build(ColorScheme scheme) {
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: AppTypography.fontFamily,
+    );
     final text = _textTheme(base.textTheme, scheme);
+    // Buttons and tabs use the label weight at the 16 px title size.
+    final buttonText = text.titleMedium?.copyWith(
+      fontWeight: AppTypography.label,
+    );
     return base.copyWith(
       textTheme: text,
       scaffoldBackgroundColor: scheme.surface,
@@ -101,7 +135,7 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.lg),
           ),
-          textStyle: text.titleMedium,
+          textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -171,8 +205,8 @@ abstract final class AppTheme {
         labelColor: scheme.primary,
         unselectedLabelColor: scheme.onSurfaceVariant,
         indicatorColor: scheme.primary,
-        labelStyle: text.titleMedium,
-        unselectedLabelStyle: text.titleMedium,
+        labelStyle: buttonText,
+        unselectedLabelStyle: buttonText,
         dividerColor: scheme.outlineVariant,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(

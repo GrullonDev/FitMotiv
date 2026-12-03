@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Design tokens from the FitMotiv Stitch design (light and dark palettes,
-/// spacing, radii and motion). Screens use these through [Theme] and the
+/// typography, spacing, radii and motion). Screens use these through [Theme] and the
 /// shared widgets in `lib/core/widgets/`, not as raw values.
 abstract final class AppColors {
   static const lightScheme = ColorScheme(
@@ -77,6 +77,30 @@ abstract final class AppColors {
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
   );
+}
+
+/// Typography: Montserrat (bundled, see pubspec.yaml) is the only family.
+abstract final class AppTypography {
+  static const fontFamily = 'Montserrat';
+
+  /// Body text.
+  static const body = FontWeight.w400;
+
+  /// Labels, chips, tabs and buttons.
+  static const label = FontWeight.w600;
+
+  /// Headings and titles.
+  static const heading = FontWeight.w700;
+
+  /// Large display text and key metrics.
+  static const display = FontWeight.w800;
+}
+
+extension TabularFigures on TextStyle {
+  /// Same-width digits, so timers and counters that change in place do not
+  /// shift sideways (Montserrat's default digits are proportional).
+  TextStyle get tabular =>
+      copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }
 
 /// 4-point spacing scale; [page] is the horizontal screen margin.

@@ -1,4 +1,5 @@
 import 'package:fit_motiv/core/l10n/error_text.dart';
+import 'package:fit_motiv/core/theme/app_tokens.dart';
 import 'package:fit_motiv/core/widgets/state_views.dart';
 import 'package:fit_motiv/features/progress/domain/progress_models.dart';
 import 'package:fit_motiv/features/progress/presentation/progress_provider.dart';
@@ -120,7 +121,10 @@ class _PlayerBody extends StatelessWidget {
             borderRadius: BorderRadius.circular(3),
           ),
           const SizedBox(height: 8),
-          Text('${session.index + 1} / ${session.exercises.length}'),
+          Text(
+            '${session.index + 1} / ${session.exercises.length}',
+            style: theme.textTheme.bodyMedium?.tabular,
+          ),
           const Spacer(),
           Text(
             isRest ? l10n.rest : exercise.name,
@@ -145,7 +149,7 @@ class _PlayerBody extends StatelessWidget {
                     child: Text(
                       '${session.remainingSeconds}',
                       key: const Key('player_timer'),
-                      style: theme.textTheme.displayMedium,
+                      style: theme.textTheme.displayMedium?.tabular,
                     ),
                   ),
                 ],
@@ -155,7 +159,7 @@ class _PlayerBody extends StatelessWidget {
             Text(
               l10n.repsCount(exercise.reps!),
               key: const Key('player_reps'),
-              style: theme.textTheme.displaySmall,
+              style: theme.textTheme.displaySmall?.tabular,
             ),
           const SizedBox(height: 16),
           if (isRest && session.next != null)
