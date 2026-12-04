@@ -1,5 +1,6 @@
 import 'package:fit_motiv/core/l10n/app_language.dart';
 import 'package:fit_motiv/core/theme/app_tokens.dart';
+import 'package:fit_motiv/core/widgets/app_components.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -39,7 +40,12 @@ class LanguageSection extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.translate, color: theme.colorScheme.onSurfaceVariant),
+              IconBadge(
+                icon: Icons.translate,
+                size: 36,
+                background: theme.colorScheme.primary.withValues(alpha: 0.14),
+                foreground: theme.colorScheme.primary,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Semantics(
@@ -58,25 +64,37 @@ class LanguageSection extends StatelessWidget {
           onChanged: (value) {
             if (value != null) controller.setLanguage(value);
           },
-          child: Column(
-            children: [
-              for (final language in AppLanguage.values)
-                RadioListTile<AppLanguage>(
-                  key: Key('language_${language.name}'),
-                  value: language,
-                  title: Text(appLanguageLabel(l10n, language)),
-                  subtitle: language == AppLanguage.system
-                      ? Text(
-                          l10n.languageSystemResolved(
-                            languageName(controller.systemLocale),
-                          ),
-                        )
-                      : null,
-                ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Column(
+              children: [
+                for (final language in AppLanguage.values)
+                  RadioListTile<AppLanguage>(
+                    key: Key('language_${language.name}'),
+                    value: language,
+                    controlAffinity: ListTileControlAffinity.trailing,
+                    // The selected row sits slightly raised.
+                    selected: language == controller.language,
+                    selectedTileColor: theme.colorScheme.surfaceContainerHigh,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(AppRadii.md),
+                      ),
+                    ),
+                    title: Text(appLanguageLabel(l10n, language)),
+                    subtitle: language == AppLanguage.system
+                        ? Text(
+                            l10n.languageSystemResolved(
+                              languageName(controller.systemLocale),
+                            ),
+                          )
+                        : null,
+                  ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
       ],
     );
   }

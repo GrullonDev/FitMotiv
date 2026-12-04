@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'full_stack_test.dart' show FakeServer, Harness;
+import 'full_stack_test.dart' show FakeServer, Harness, tapLogout;
 import 'stitch_screens_test.dart' show openTab;
 
 int selectedTab(WidgetTester t) =>
@@ -74,12 +74,7 @@ void main() {
 
     // Logout dialog over Profile: Back closes it, Profile stays.
     await openTab(t, 'Profile');
-    await t.scrollUntilVisible(
-      find.byKey(const Key('logout_button')),
-      100,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await t.tap(find.byKey(const Key('logout_button')));
+    await tapLogout(t);
     await t.pumpAndSettle();
     expect(find.byKey(const Key('logout_confirm')), findsOneWidget);
     await t.binding.handlePopRoute();

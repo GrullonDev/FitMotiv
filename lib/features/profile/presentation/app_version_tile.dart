@@ -17,9 +17,18 @@ Future<String> readInstalledVersion() async {
 /// Profile row with the installed app version. Hidden if the platform
 /// cannot report it.
 class AppVersionTile extends StatefulWidget {
-  const AppVersionTile({super.key, this.read = readInstalledVersion});
+  const AppVersionTile({
+    super.key,
+    this.read = readInstalledVersion,
+    this.leading = const Icon(Icons.info_outline),
+    this.divider,
+  });
 
   final Future<String> Function() read;
+  final Widget leading;
+
+  /// Drawn above the tile only when a version is shown.
+  final Widget? divider;
 
   @override
   State<AppVersionTile> createState() => _AppVersionTileState();
@@ -36,11 +45,30 @@ class _AppVersionTileState extends State<AppVersionTile> {
       builder: (context, snapshot) {
         final version = snapshot.data;
         if (version == null || version.isEmpty) return const SizedBox.shrink();
-        return ListTile(
+        final tile = ListTile(
           key: const Key('app_version'),
-          leading: const Icon(Icons.info_outline),
+          leading: widget.leading,
           title: Text(l10n.appVersion),
-          subtitle: Text(version),
+          // Right-aligned; wraps under the label only when it cannot fit.
+          trailing: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+            ),
+            child: Text(
+              version,
+              key: const Key('app_version_value'),
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        );
+        final divider = widget.divider;
+        if (divider == null) return tile;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [divider, tile],
         );
       },
     );
