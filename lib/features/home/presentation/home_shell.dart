@@ -30,7 +30,7 @@ class _HomeShellState extends State<HomeShell> {
         onOpenProfile: () => _select(3),
       ),
       RoutinesScreen(onOpenProfile: () => _select(3)),
-      const ProgressScreen(),
+      ProgressScreen(onOpenProfile: () => _select(3)),
       const ProfileScreen(),
     ];
     // Android Back (and the predictive back gesture) returns to Home from

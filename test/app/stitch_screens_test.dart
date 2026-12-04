@@ -70,6 +70,16 @@ Future<void> collapseProgressHeader(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+/// Opens a Progress form. On an empty Weight tab the button is inline in
+/// the empty card (no FAB), so it may need scrolling into view first.
+Future<void> tapAdd(WidgetTester t, String key) async {
+  final button = find.byKey(Key(key));
+  await t.ensureVisible(button);
+  await t.pumpAndSettle();
+  await t.tap(button);
+  await t.pumpAndSettle();
+}
+
 String countText(WidgetTester t) =>
     t.widget<Text>(find.byKey(const Key('routines_count'))).data!;
 
@@ -305,8 +315,7 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await t.tap(find.byKey(const Key('add_weight')));
-    await t.pumpAndSettle();
+    await tapAdd(t, 'add_weight');
     expect(t.takeException(), isNull);
     await t.enterText(find.byKey(const Key('weight_field')), '158,4');
     await scrollToAndTap(find.byKey(const Key('weight_save')));
@@ -321,8 +330,7 @@ void main() {
       find.descendant(of: find.byType(TabBar), matching: find.text('Metas')),
     );
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('add_goal')));
-    await t.pumpAndSettle();
+    await tapAdd(t, 'add_goal');
     expect(t.takeException(), isNull);
     await t.enterText(find.byKey(const Key('goal_title')), 'Correr 5 km');
     await scrollToAndTap(find.byKey(const Key('goal_save')));
@@ -363,8 +371,7 @@ void main() {
               await t.pumpAndSettle();
               await collapseProgressHeader(t);
             }
-            await t.tap(find.byKey(Key(open)));
-            await t.pumpAndSettle();
+            await tapAdd(t, open);
             // Keyboard open: 300 of the 640 px are covered.
             t.view.viewInsets = const FakeViewPadding(bottom: 300);
             await t.pumpAndSettle();

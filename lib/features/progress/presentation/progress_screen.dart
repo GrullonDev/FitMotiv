@@ -3,6 +3,7 @@ import 'package:fit_motiv/core/network/api_exception.dart';
 import 'package:fit_motiv/core/theme/app_tokens.dart';
 import 'package:fit_motiv/core/widgets/app_components.dart';
 import 'package:fit_motiv/core/widgets/state_views.dart';
+import 'package:fit_motiv/features/home/presentation/header_avatar.dart';
 import 'package:fit_motiv/features/progress/domain/progress_models.dart';
 import 'package:fit_motiv/features/progress/domain/weekly_activity.dart';
 import 'package:fit_motiv/features/progress/presentation/progress_provider.dart';
@@ -13,7 +14,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ProgressScreen extends StatefulWidget {
-  const ProgressScreen({super.key});
+  const ProgressScreen({super.key, this.onOpenProfile});
+
+  final VoidCallback? onOpenProfile;
 
   @override
   State<ProgressScreen> createState() => _ProgressScreenState();
@@ -102,7 +105,13 @@ class _ProgressScreenState extends State<ProgressScreen>
             );
     }
 
+    // An empty, loaded Weight tab offers its own inline button instead.
+    final weightEmpty =
+        progress.hasLoaded &&
+        progress.error == null &&
+        progress.weightLog.isEmpty;
     final fab = switch (_tabs.index) {
+      0 when weightEmpty => null,
       0 => fabFor(const Key('add_weight'), _addWeight, l10n.registerWeight),
       1 => fabFor(const Key('add_goal'), _addGoal, l10n.newGoal),
       _ => null,
@@ -126,9 +135,10 @@ class _ProgressScreenState extends State<ProgressScreen>
                   ScreenHeader(
                     title: l10n.progress,
                     subtitle: l10n.progressSubtitle,
+                    trailing: HeaderAvatar(onTap: widget.onOpenProfile),
                   ),
                   if (progress.hasLoaded && progress.error == null) ...[
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.md - AppSpacing.xs),
                     _Overview(progress: progress),
                   ],
                 ],
@@ -145,6 +155,17 @@ class _ProgressScreenState extends State<ProgressScreen>
                   color: theme.colorScheme.surface,
                   tabBar: TabBar(
                     controller: _tabs,
+                    // Segmented pill control: coral selected segment.
+                    dividerHeight: 0,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: ShapeDecoration(
+                      color: theme.colorScheme.primary,
+                      shape: AppRadii.pill,
+                    ),
+                    labelColor: theme.colorScheme.onPrimary,
+                    unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+                    labelStyle: theme.textTheme.labelLarge,
+                    splashBorderRadius: BorderRadius.circular(999),
                     tabs: [
                       Tab(text: l10n.weight),
                       Tab(text: l10n.goals),
@@ -161,7 +182,8 @@ class _ProgressScreenState extends State<ProgressScreen>
               _TabPage(
                 name: 'weight',
                 progress: progress,
-                content: () => _WeightTab(entries: progress.weightLog),
+                content: () =>
+                    _WeightTab(entries: progress.weightLog, onAdd: _addWeight),
               ),
               _TabPage(
                 name: 'goals',
@@ -187,15 +209,38 @@ class _TabBarHeader extends SliverPersistentHeaderDelegate {
   final TabBar tabBar;
   final Color color;
 
-  @override
-  double get minExtent => tabBar.preferredSize.height;
+  static const _padding = EdgeInsets.fromLTRB(
+    AppSpacing.page,
+    AppSpacing.xs,
+    AppSpacing.page,
+    AppSpacing.sm,
+  );
 
   @override
-  double get maxExtent => tabBar.preferredSize.height;
+  double get minExtent => tabBar.preferredSize.height + _padding.vertical + 8;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      ColoredBox(color: color, child: tabBar);
+  double get maxExtent => minExtent;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    final scheme = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: color,
+      child: Padding(
+        padding: _padding,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: scheme.surfaceContainerLowest,
+            shape: StadiumBorder(
+              side: BorderSide(color: scheme.outlineVariant),
+            ),
+          ),
+          child: Padding(padding: const EdgeInsets.all(4), child: tabBar),
+        ),
+      ),
+    );
+  }
 
   @override
   bool shouldRebuild(_TabBarHeader old) =>
@@ -237,8 +282,8 @@ class _Overview extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.thisWeek, style: theme.textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.thisWeek, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 2),
           Text(
             l10n.weekSummary(week.sessions, week.minutes),
             key: const Key('progress_week_summary'),
@@ -246,7 +291,7 @@ class _Overview extends StatelessWidget {
               color: scheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm + 4),
           Row(
             children: [
               for (final day in week.days)
@@ -260,9 +305,9 @@ class _Overview extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm + 4),
           Divider(height: 1, color: scheme.outlineVariant),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm + 4),
           StatGrid(
             minTileWidth: 72,
             children: [
@@ -310,7 +355,7 @@ class _MiniStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: theme.textTheme.titleLarge?.tabular),
+          Text(value, style: theme.textTheme.titleMedium?.tabular),
           Text(label, style: muted),
           if (detail != null) Text(detail!, style: muted),
         ],
@@ -354,8 +399,8 @@ class _DayDot extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           AnimatedContainer(
             duration: AppMotion.stateChange,
-            width: 32,
-            height: 32,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active ? scheme.secondary : scheme.surfaceContainerLow,
@@ -364,7 +409,7 @@ class _DayDot extends StatelessWidget {
                   : null,
             ),
             child: active
-                ? Icon(Icons.check, size: 18, color: scheme.onSecondary)
+                ? Icon(Icons.check, size: 16, color: scheme.onSecondary)
                 : null,
           ),
         ],
@@ -455,9 +500,10 @@ class _FillSliver extends StatelessWidget {
 }
 
 class _WeightTab extends StatelessWidget {
-  const _WeightTab({required this.entries});
+  const _WeightTab({required this.entries, required this.onAdd});
 
   final List<WeightEntry> entries;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -466,10 +512,48 @@ class _WeightTab extends StatelessWidget {
     final scheme = theme.colorScheme;
     if (entries.isEmpty) {
       return _FillSliver(
-        child: EmptyView(
-          icon: Icons.monitor_weight_outlined,
-          title: l10n.noWeightRecords,
-          subtitle: l10n.startMonitoringWeight,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          child: AppCard(
+            key: const Key('weight_empty'),
+            padding: const EdgeInsets.all(AppSpacing.lg - AppSpacing.xs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconBadge(
+                  icon: Icons.monitor_weight_outlined,
+                  background: scheme.primaryContainer,
+                  foreground: scheme.onPrimaryContainer,
+                  size: 48,
+                ),
+                const SizedBox(height: AppSpacing.sm + 4),
+                Text(
+                  l10n.noWeightRecords,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.startMonitoringWeight,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.icon(
+                  key: const Key('add_weight'),
+                  onPressed: onAdd,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, kMinTouchTarget),
+                    shape: const StadiumBorder(),
+                  ),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.registerWeight),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }

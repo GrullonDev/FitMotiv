@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'full_stack_test.dart' show FakeServer;
-import 'stitch_screens_test.dart' show boot, collapseProgressHeader, openTab;
+import 'stitch_screens_test.dart'
+    show boot, collapseProgressHeader, openTab, tapAdd;
 
 void main() {
   tearDown(LicenseRegistry.reset);
@@ -96,8 +97,7 @@ void main() {
           await t.pumpAndSettle();
           await collapseProgressHeader(t);
         }
-        await t.tap(find.byKey(Key(open)));
-        await t.pumpAndSettle();
+        await tapAdd(t, open);
 
         // Exactly one semantics node carries the title...
         expect(find.semantics.byLabel(title), findsOne);
