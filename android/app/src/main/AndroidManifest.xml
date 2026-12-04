@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required in every build type: the app calls the FitMotiv HTTPS API. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="fit_motiv"
         android:name="${applicationName}"

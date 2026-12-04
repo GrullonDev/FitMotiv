@@ -12,7 +12,6 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  google_fonts: ^6.1.0
   flutter_svg: ^2.0.9
   percent_indicator: ^4.2.3
   animate_do: ^3.1.2
@@ -34,6 +33,7 @@ dependencies:
 
   material_ui: ^1.11.1
   cupertino_ui: any
+  package_info_plus: ^9.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -51,3 +51,20 @@ flutter:
 
   # No .env assets: configuration comes from --dart-define (see
   # lib/core/config/app_config.dart and .env.example).
+
+  # Montserrat (Google Fonts, SIL OFL 1.1) is bundled so text renders the
+  # same offline; see assets/fonts/montserrat/README.md.
+  assets:
+    - assets/fonts/montserrat/OFL.txt
+
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/montserrat/Montserrat-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/montserrat/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/montserrat/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/montserrat/Montserrat-ExtraBold.ttf
+          weight: 800

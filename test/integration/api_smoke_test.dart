@@ -15,7 +15,6 @@ import 'package:fit_motiv/core/storage/token_storage.dart';
 import 'package:fit_motiv/features/auth/data/auth_api_datasource.dart';
 import 'package:fit_motiv/features/auth/data/auth_repository_impl.dart';
 import 'package:fit_motiv/features/auth/domain/auth_repository.dart';
-import 'package:fit_motiv/features/dashboard/data/quote_repository.dart';
 import 'package:fit_motiv/features/hydration/data/water_api_datasource.dart';
 import 'package:fit_motiv/features/progress/data/progress_api_datasource.dart';
 import 'package:fit_motiv/features/routines/data/workout_api_datasource.dart';
@@ -61,8 +60,6 @@ void main() {
         expect(detail.id, list.first.id);
       }
       await workouts.getWorkoutOfTheDay();
-      final quote = await QuoteApiRepository(client).getDailyQuote();
-      expect(quote.text, isNotEmpty);
 
       // Register + login.
       final email =

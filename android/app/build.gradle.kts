@@ -35,7 +35,7 @@ android {
         create("dev") {
             dimension = "environment"
 //            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
+            // No versionNameSuffix: the installed version must match pubspec.yaml.
         }
         create("prod") {
             dimension = "environment"

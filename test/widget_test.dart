@@ -37,13 +37,21 @@ void main() {
     expect(find.text('Hello, Ana!'), findsOneWidget);
     expect(find.text('3 of 8 glasses'), findsOneWidget);
     expect(find.text('Morning Cardio'), findsOneWidget);
-    expect(find.text('160.5 lbs'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
+    // Today's quote sits above the workout card.
+    expect(find.text('Stay strong'), findsOneWidget);
 
+    // The quote card pushes hydration down: bring the button into view.
+    await tester.ensureVisible(find.byKey(const Key('water_add')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('water_add')));
     await tester.pumpAndSettle();
     expect(find.text('4 of 8 glasses'), findsOneWidget);
     expect(app.water.glasses, 4);
+
+    // The progress snapshot sits below the hydration card on Home.
+    await tester.scrollUntilVisible(find.text('160.5 lbs'), 200);
+    expect(find.text('160.5 lbs'), findsOneWidget);
   });
 
   testWidgets('unreachable API keeps tokens and offers retry', (tester) async {
@@ -159,6 +167,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ana@example.com'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('logout_button')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('logout_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout_confirm')));

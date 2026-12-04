@@ -1,108 +1,88 @@
 # codex.md — FitMotiv: guía de implementación para agentes
 
-> **Nota de compatibilidad:** Codex reconoce convencionalmente `AGENTS.md` como archivo de instrucciones. Este `codex.md` puede servir como guía humana, pero para carga automática conviene copiar su contenido a `AGENTS.md` en la raíz.
+> **Nota de compatibilidad:** Codex carga automáticamente `AGENTS.md`. Este archivo sirve como guía; para carga automática, copia su contenido a `AGENTS.md` en la raíz. Las reglas de ramas y merges del `CLAUDE.md` de la raíz tienen prioridad.
 
 ## Misión y ámbito
 
-Eres un agente de programación que modifica FitMotiv (`GrullonDev/FitMotiv`), empezando por `develop`. Entrega cambios pequeños, comprobables, seguros y compatibles con Flutter/Dart. No asumas que una capacidad documentada en el README está completamente implementada.
+Eres un agente de programación que modifica FitMotiv (`GrullonDev/FitMotiv`). Trabaja en ramas `codex/<nombre>` creadas desde `develop`. Abre PRs (en borrador) hacia `develop` solo con autorización explícita de @GrullonDev. Nunca hagas push a `main` ni a `develop` y nunca hagas merge: solo @GrullonDev aprueba y fusiona. Entrega cambios pequeños, comprobables, seguros y compatibles con Flutter/Dart. No asumas que algo documentado está implementado sin verlo en el código.
 
-## Hechos del código revisado
+## Hechos del código (rama `claude/stitch-ui-ux`, 2026-12-02)
 
-- Flutter + Dart SDK `^3.8.1`; `provider`, `get_it`, `dio`, `flutter_dotenv`, `flutter_secure_storage`, `shared_preferences`.
-- Entradas: `lib/main_dev.dart`, `lib/main_prod.dart`; arranque común: `lib/main_common.dart`.
-- Configuración: `lib/core/config/app_config.dart`.
-- DI: `lib/core/di/injection_container.dart`, `lib/core/di/network_di.dart`, `lib/core/di/auth_di.dart`.
-- Aplicación y rutas: `lib/utils/app.dart`; Material 3, `LocaleProvider`, `ThemeProvider`.
-- Features vistas en DI: `auth`, `dashboard`, `plans`, `routines`, `progress`, `community`, `profile_settings`.
-- La comunidad se registra mediante `CommunityStubDatasource`: verificar funcionalidad antes de afirmar soporte remoto.
-- Backend externo documentado en README; un servidor Dart Frog embebido es una **meta de migración**, no una implementación comprobada.
-- `test/widget_test.dart` conserva un test de contador de plantilla no representativo.
+- Monorepo: app Flutter en la raíz y backend Dart Frog + PostgreSQL 16 en `backend/`.
+- Flutter **3.50.0** fijado en `.fvmrc` (Dart 3.14); usa `fvm flutter` / `fvm dart`. SDK en `pubspec.yaml`: `^3.8.1`.
+- UI con `package:material_ui/material_ui.dart` (Material 3); estado con `provider` + `ChangeNotifier`; DI con `get_it` en `lib/core/di/injection_container.dart`.
+- Entrada única: `lib/main.dart` → `AppConfig.fromEnvironment()` → `configureDependencies()` → `FitMotivApp` (`lib/core/app/app.dart`, rutas en `app_routes.dart`). Flavors `dev`/`prod` en Gradle y Xcode.
+- Configuración solo por `--dart-define` en `lib/core/config/app_config.dart`: `API_URL`, `APP_ENV`, `HTTP_LOG`. La app no empaqueta `.env`.
+- Red en `lib/core/network/`: un solo Dio (`createDio`), `AuthInterceptor` con refresh, log seguro (método, ruta y estado), `ApiClient` y `ApiException`.
+- Features: `auth`, `dashboard`, `home`, `hydration`, `profile`, `progress`, `routines`. No hay comunidad, planes ni nutrición en la app (el backend sí expone `nutrition`).
+- Diseño: tokens en `lib/core/theme/app_tokens.dart`, temas en `lib/core/app/app_theme.dart`, componentes en `lib/core/widgets/`. Montserrat empaquetada (`assets/fonts/montserrat/`, licencia OFL) es la única familia: 400 texto, 600 etiquetas y botones, 700 títulos, 800 display y métricas. `.tabular` para números que cambian.
+- Localización gen-l10n: `lib/l10n/app_en.arb` (plantilla) y `app_es.arb`.
+- Firebase y Supabase ya se retiraron del proyecto.
+- Backend: rutas en `backend/routes/api/v1/` (`health`, `auth`, `users/me`, `workouts`, `progress`, `nutrition`, `quotes`). Conexión por `DATABASE_URL_UNPOOLED` / `DATABASE_URL` (Neon) o `DB_*` locales. Con las variables URL, TLS es siempre verify-full (`sslmode=disable` solo en localhost); `DB_*` es para desarrollo local y no usa TLS. `JWT_SECRET` obligatorio. Staging: `https://fitmotiv-api-staging.onrender.com` (Render, Docker).
 
 ## Protocolo de ejecución
 
-1. Leer `git status --short`, comprobar rama, inspeccionar instrucciones existentes y archivos relacionados.
-2. Localizar rutas, clases, tests y puntos de integración concretos. No inventar archivos ni nombres de API.
-3. Formular un plan breve para tareas no triviales y explicar impacto en contratos/datos/UX.
-4. Editar solamente los archivos necesarios; preservar cambios previos del usuario.
-5. Formatear, analizar, probar la funcionalidad y revisar `git diff --check`.
-6. Resumir archivos cambiados, verificaciones realizadas, fallos y riesgos. No ejecutar git push/merge ni modificar main sin autorización.
+1. `git status --short`, comprobar la rama y leer `CLAUDE.md` (raíz), `README.md` y los archivos relacionados.
+2. Localizar rutas, clases, pruebas y puntos de integración concretos. No inventes archivos ni nombres de API.
+3. Para tareas no triviales, plan breve con impacto en contratos, datos y UX.
+4. Editar solo lo necesario; preservar los cambios previos del usuario.
+5. Formatear, analizar, probar y revisar `git diff --check`.
+6. Resumir archivos cambiados, verificaciones, fallos y riesgos.
 
 ## Reglas del repositorio
 
-- Respetar `analysis_options.yaml`: imports `package:`, `sort_constructors_first`, `prefer_final_fields`, `avoid_print`.
-- Mantener Provider + GetIt; no agregar Riverpod/Bloc ni un nuevo sistema de navegación sin requerimiento.
-- UI desacoplada de red; los widgets usan providers/casos de uso/repositories en vez de instanciar Dio.
-- Reutilizar estilo Material 3, ambos temas y localización es/en; considerar tamaños de pantalla, accesibilidad, contraste, estados loading/error/empty y flujo de permisos.
-- Respetar interfaces de repositorios, mapeos DTO-entidad y testabilidad.
-- No incorporar credenciales ni datos de usuario reales en ejemplos o tests.
-
-## Deudas detectadas: resolver con evidencia
-
-**Dos fuentes de URL/configuración:** `AppConfig.apiBaseUrl` lee `API_URL`, mientras `NetworkDI._getApiBaseUrl()` depende de `ENVIRONMENT`, `DEV_API_URL` y `PROD_API_URL` y compone `/api`. Para tareas de networking, primero establecer qué consumidores usan cada una, acordar una fuente única, mantener compatibilidad y probar ambos flavors.
-
-**Registro de tráfico HTTP:** `NetworkDI` puede habilitar `LogInterceptor(requestBody: true, requestHeader: true)`. Evaluar filtrado de tokens/PII y desactivar logs sensibles en producción.
-
-**Archivos de entorno como assets:** `pubspec.yaml` incluye `.env.dev` y `.env.prod` en assets. Ninguna clave allí debe tratarse como secreta; revisar datos publicados al compilar.
-
-**Pruebas:** sustituir el test de contador por pruebas auténticas del producto. No afirmar que toda la suite pasa sin ejecutarla.
-
-**Reproducibilidad:** `.gitignore` excluye `pubspec.lock`; evaluar el impacto en builds de aplicación y proponer seguimiento del lockfile si es apropiado.
-
-## Trabajo solicitado: migración futura a Dart Frog
-
-Al recibir una tarea de backend:
-
-1. Inspeccionar primero el árbol actual, rutas HTTP consumidas, modelos y autenticación. Buscar Firebase en `pubspec.yaml`, fuentes, Android/iOS y workflows; nunca asumirlo instalado por una solicitud histórica.
-2. Si aún no hay servidor integrado, sugerir `backend/` como proyecto Dart Frog independiente, conservando la app Flutter en raíz.
-3. Documentar rutas, métodos, payloads, códigos HTTP, reglas de autorización y compatibilidad con Dio ANTES de cambiar el cliente.
-4. Aplicar validación, respuestas de error consistentes, hash de password, almacenamiento de sesiones/tokens seguro y acceso autenticado a recursos de cada usuario.
-5. Añadir pruebas unitarias/de rutas y pruebas de integración contra el cliente.
-6. Migrar cada feature progresivamente y retirar la integración anterior solo con paridad funcional verificada y plan de datos/rollback.
-7. No seleccionar PostgreSQL/SQLite/ORM/despliegue sin evaluar necesidades y confirmar la decisión.
+- `analysis_options.yaml`: `flutter_lints` + `always_use_package_imports` + `prefer_single_quotes`; cero incidencias del analizador.
+- Mantener Provider + GetIt; no agregar Riverpod, Bloc ni otro sistema de navegación sin requerimiento.
+- Flujo: pantalla → provider → repositorio → `ApiClient`. Los widgets nunca instancian Dio.
+- Usar tokens y componentes compartidos, no colores ni tamaños sueltos. Solo datos reales; nada de cifras simuladas ni controles sin función.
+- Revisar español/inglés, tema claro/oscuro, 320 × 640, texto a 3× (sin limitar el escalado), contraste, objetivos táctiles de 48 y estados de carga, error y vacío.
+- Los errores llegan a la UI; nunca devolver en silencio resultados vacíos.
+- Backend: SQL parametrizado, `authMiddleware()` compartido, paginación en listados.
+- Sin credenciales ni datos reales de usuarios en ejemplos, pruebas, logs ni builds móviles.
 
 ## Comandos de validación
 
-Desde raíz Flutter, si las herramientas están disponibles:
+App (raíz):
 
 ```bash
-flutter pub get
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
+fvm flutter pub get
+fvm dart format --output=none --set-exit-if-changed lib test
+fvm flutter analyze lib test
+fvm flutter test
 git diff --check
 ```
 
-Entradas de desarrollo/producción según archivos existentes:
+Las pruebas que dependen de medidas reales del texto deben llamar `setUpAll(loadAppFonts)` (`test/helpers/app_fonts.dart`).
+
+Backend (`backend/`):
 
 ```bash
-flutter run -t lib/main_dev.dart
-flutter run -t lib/main_prod.dart
-```
-
-Antes de compilar con `--flavor`, verificar configuración efectiva de Gradle y Xcode; el README no sustituye esa verificación.
-
-Cuando exista `backend/`:
-
-```bash
-cd backend
-dart pub get
+dart pub get --enforce-lockfile
+dart format --output=none --set-exit-if-changed .
 dart analyze
 dart test
 ```
 
-No inventar resultados de comandos ni ejecutar un despliegue sin autorización.
+Ejecución local:
+
+```bash
+podman compose up -d          # PostgreSQL (desde backend/)
+fvm flutter run --flavor dev --dart-define=APP_ENV=dev --dart-define=API_URL=http://<host>:8080
+```
+
+No inventes resultados de comandos ni despliegues sin autorización.
 
 ## Definition of Done
 
 - Requisito implementado y alcance acotado.
-- Arquitectura y contratos preservados o cambios documentados.
+- Arquitectura y contratos preservados, o cambios documentados.
 - Seguridad y datos sensibles evaluados.
-- Tests actualizados y resultado reportado, con límites explícitos.
-- No errores nuevos del analizador atribuibles al cambio.
-- UX es/en, light/dark y estados de error revisados cuando corresponda.
-- Diff sin archivos generados, secretos o cambios accidentales.
-- Resumen final: qué cambió, qué se validó, qué falta.
+- Pruebas actualizadas y resultados informados con sus límites.
+- Analizador sin incidencias nuevas.
+- UX en es/en, claro/oscuro, pantallas pequeñas y texto grande revisada cuando aplique.
+- Diff sin archivos generados, secretos ni cambios accidentales.
+- Resumen final: qué cambió, qué se validó y qué falta (incluidas las pruebas en dispositivo no hechas).
 
 ## Formato de entrega
 
-**Objetivo → Evidencia → Cambios → Pruebas → Riesgos/Pendientes**. Referenciar nombres de archivo y rutas exactas. Diferenciar claramente hechos verificados de recomendaciones.
+**Objetivo → Evidencia → Cambios → Pruebas → Riesgos/Pendientes**. Cita archivos y rutas exactas y separa los hechos verificados de las recomendaciones.

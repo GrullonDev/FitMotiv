@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fit_motiv/core/config/app_config.dart';
+import 'package:fit_motiv/core/l10n/app_language.dart';
 import 'package:fit_motiv/core/network/api_client.dart';
 import 'package:fit_motiv/core/network/dio_factory.dart';
 import 'package:fit_motiv/core/session/session_expiry_notifier.dart';
@@ -21,11 +22,13 @@ final sl = GetIt.instance;
 /// they receive repositories through `FitMotivApp`.
 Future<void> configureDependencies({
   required AppConfig config,
+  required LocaleController localeController,
   TokenStorage? tokenStorage,
 }) async {
   await sl.reset();
 
   sl.registerSingleton<AppConfig>(config);
+  sl.registerSingleton<LocaleController>(localeController);
   sl.registerSingleton<SessionExpiryNotifier>(SessionExpiryNotifier());
   sl.registerLazySingleton<TokenStorage>(
     () => tokenStorage ?? SecureTokenStorage(),
@@ -34,6 +37,7 @@ Future<void> configureDependencies({
     () => createDio(
       config: config,
       tokenStorage: sl<TokenStorage>(),
+      languageTag: () => sl<LocaleController>().languageTag,
       onSessionExpired: sl<SessionExpiryNotifier>().notifyExpired,
     ),
   );
@@ -48,7 +52,10 @@ Future<void> configureDependencies({
     ),
   );
   sl.registerLazySingleton<WorkoutRepository>(
-    () => WorkoutApiDatasource(sl<ApiClient>()),
+    () => WorkoutApiDatasource(
+      sl<ApiClient>(),
+      languageCode: () => sl<LocaleController>().languageTag,
+    ),
   );
   sl.registerLazySingleton<ProgressRepository>(
     () => ProgressApiDatasource(sl<ApiClient>()),
@@ -56,7 +63,5 @@ Future<void> configureDependencies({
   sl.registerLazySingleton<WaterRepository>(
     () => WaterApiDatasource(sl<ApiClient>()),
   );
-  sl.registerLazySingleton<QuoteRepository>(
-    () => QuoteApiRepository(sl<ApiClient>()),
-  );
+  sl.registerLazySingleton<QuoteRepository>(BundledQuoteRepository.new);
 }

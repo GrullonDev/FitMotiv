@@ -1,6 +1,7 @@
 import 'package:fit_motiv/core/widgets/state_views.dart';
 import 'package:fit_motiv/features/routines/domain/workout.dart';
 import 'package:fit_motiv/features/routines/presentation/workout_player_screen.dart';
+import 'package:fit_motiv/features/routines/presentation/workout_labels.dart';
 import 'package:fit_motiv/features/routines/presentation/workout_provider.dart';
 import 'package:fit_motiv/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,11 +23,18 @@ class RoutineDetailScreen extends StatefulWidget {
 
 class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
   late Future<Workout> _future;
+  Locale? _locale;
 
   @override
-  void initState() {
-    super.initState();
-    _future = _load();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // First build and every language change: fetch the detail in the
+    // current language (Accept-Language) instead of keeping the old one.
+    final locale = Localizations.localeOf(context);
+    if (locale != _locale) {
+      _locale = locale;
+      _future = _load();
+    }
   }
 
   Future<Workout> _load() =>
@@ -40,7 +48,14 @@ class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        // Follows the loaded workout, so it changes with the app language.
+        title: FutureBuilder<Workout>(
+          future: _future,
+          builder: (context, snapshot) =>
+              Text(snapshot.data?.name ?? widget.title),
+        ),
+      ),
       body: FutureBuilder<Workout>(
         future: _future,
         builder: (context, snapshot) {
@@ -82,7 +97,11 @@ class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
                           ),
                         ),
                         if (workout.difficulty.isNotEmpty)
-                          Chip(label: Text(workout.difficulty)),
+                          Chip(
+                            label: Text(
+                              difficultyLabel(l10n, workout.difficulty),
+                            ),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 16),

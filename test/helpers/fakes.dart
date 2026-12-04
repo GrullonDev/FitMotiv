@@ -5,6 +5,7 @@ import 'package:fit_motiv/core/session/session_expiry_notifier.dart';
 import 'package:fit_motiv/features/auth/domain/auth_repository.dart';
 import 'package:fit_motiv/features/auth/domain/user_profile.dart';
 import 'package:fit_motiv/features/dashboard/data/quote_repository.dart';
+import 'package:fit_motiv/features/dashboard/domain/daily_quotes.dart';
 import 'package:fit_motiv/features/hydration/data/water_api_datasource.dart';
 import 'package:fit_motiv/features/progress/domain/progress_models.dart';
 import 'package:fit_motiv/features/routines/domain/workout.dart';
@@ -200,8 +201,8 @@ class FakeWaterRepository implements WaterRepository {
 
 class FakeQuoteRepository implements QuoteRepository {
   @override
-  Future<Quote> getDailyQuote() async =>
-      const Quote('Stay strong', author: 'Coach');
+  DailyQuote today() =>
+      const DailyQuote(id: 'qt', en: 'Stay strong', es: 'Mantente firme');
 }
 
 const testConfig = AppConfig(

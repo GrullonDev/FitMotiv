@@ -51,7 +51,6 @@
       }
     }
   },
-  "quoteOfflineFallback": "Offline quote (server unavailable)",
   "quoteOfTheDay": "Quote of the Day",
   "workoutOfTheDay": "Workout of the Day",
   "noWorkoutOfDay": "No workout of the day yet",
@@ -202,5 +201,138 @@
       }
     }
   },
-  "savedSuccessfully": "Saved"
+  "savedSuccessfully": "Saved",
+  "routinesSubtitle": "Find a workout that fits your day",
+  "searchWorkouts": "Search workouts",
+  "clearSearch": "Clear search",
+  "clearFilters": "Clear filters",
+  "filterByCategory": "Category",
+  "filterByLevel": "Level",
+  "anyLevel": "Any level",
+  "workoutsFound": "{count, plural, =1{1 workout} other{{count} workouts}}",
+  "@workoutsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSearchResults": "No workouts match your search",
+  "noSearchResultsHint": "Try another word or clear the filters.",
+  "difficultyBeginner": "Beginner",
+  "difficultyIntermediate": "Intermediate",
+  "difficultyAdvanced": "Advanced",
+  "categoryCardio": "Cardio",
+  "categoryStrength": "Strength",
+  "categoryFlexibility": "Flexibility",
+  "categoryFullBody": "Full body",
+  "categoryCore": "Core",
+  "noEquipment": "No equipment",
+  "seeAll": "See all",
+  "progressSubtitle": "Your history, weight and goals",
+  "thisWeek": "This week",
+  "workoutsThisWeek": "Workouts this week",
+  "goalsCompleted": "Goals completed",
+  "goalsCompletedOf": "{done} of {total}",
+  "@goalsCompletedOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "weekDayActive": "{day}: workout done",
+  "@weekDayActive": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekDayInactive": "{day}: no workout",
+  "@weekDayInactive": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekSummary": "{sessions, plural, =0{No workouts yet this week. Today is a good day to start.} =1{1 workout · {minutes} active min} other{{sessions} workouts · {minutes} active min}}",
+  "@weekSummary": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "totalSessions": "Total sessions",
+  "@totalSessions": {
+    "description": "Progress stat: number of logged workout sessions"
+  },
+  "openSourceLicenses": "Open-source licenses",
+  "appVersion": "App version",
+  "@appVersion": {
+    "description": "Profile: label above the installed version, e.g. 1.0.0+1"
+  },
+  "@openSourceLicenses": {
+    "description": "Profile: opens the licenses page (packages and bundled fonts)"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Profile: heading of the app language setting"
+  },
+  "languageSystem": "System",
+  "@languageSystem": {
+    "description": "Language option that follows the device language"
+  },
+  "languageSystemResolved": "Device language ({language})",
+  "@languageSystemResolved": {
+    "description": "Explains System mode; language is the resolved language name in its own language, e.g. Español",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "openProfile": "Open profile",
+  "@openProfile": {
+    "description": "Screen reader label of the avatar button in screen headers."
+  },
+  "checkingSession": "Checking your session",
+  "@checkingSession": {
+    "description": "Splash status while the stored session is validated."
+  },
+  "versionPill": "v{version}",
+  "@versionPill": {
+    "description": "Splash version pill, e.g. v1.0.0+1.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionValue": "App version {version}",
+  "@appVersionValue": {
+    "description": "Screen reader label of the splash version pill.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "waterGoalProgress": "{percent} of daily goal",
+  "@waterGoalProgress": {
+    "description": "Hydration status: share of the daily goal, e.g. 38% or 125% (already formatted for the locale).",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -363,12 +363,6 @@ abstract class AppLocalizations {
   /// **'Hello, {name}!'**
   String greeting(String name);
 
-  /// No description provided for @quoteOfflineFallback.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline quote (server unavailable)'**
-  String get quoteOfflineFallback;
-
   /// No description provided for @quoteOfTheDay.
   ///
   /// In en, this message translates to:
@@ -740,6 +734,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved'**
   String get savedSuccessfully;
+
+  /// No description provided for @routinesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a workout that fits your day'**
+  String get routinesSubtitle;
+
+  /// No description provided for @searchWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search workouts'**
+  String get searchWorkouts;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @filterByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get filterByCategory;
+
+  /// No description provided for @filterByLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get filterByLevel;
+
+  /// No description provided for @anyLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Any level'**
+  String get anyLevel;
+
+  /// No description provided for @workoutsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 workout} other{{count} workouts}}'**
+  String workoutsFound(int count);
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts match your search'**
+  String get noSearchResults;
+
+  /// No description provided for @noSearchResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word or clear the filters.'**
+  String get noSearchResultsHint;
+
+  /// No description provided for @difficultyBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get difficultyBeginner;
+
+  /// No description provided for @difficultyIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get difficultyIntermediate;
+
+  /// No description provided for @difficultyAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get difficultyAdvanced;
+
+  /// No description provided for @categoryCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get categoryCardio;
+
+  /// No description provided for @categoryStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get categoryStrength;
+
+  /// No description provided for @categoryFlexibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexibility'**
+  String get categoryFlexibility;
+
+  /// No description provided for @categoryFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Full body'**
+  String get categoryFullBody;
+
+  /// No description provided for @categoryCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get categoryCore;
+
+  /// No description provided for @noEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'No equipment'**
+  String get noEquipment;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @progressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your history, weight and goals'**
+  String get progressSubtitle;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @workoutsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts this week'**
+  String get workoutsThisWeek;
+
+  /// No description provided for @goalsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals completed'**
+  String get goalsCompleted;
+
+  /// No description provided for @goalsCompletedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String goalsCompletedOf(int done, int total);
+
+  /// No description provided for @weekDayActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: workout done'**
+  String weekDayActive(String day);
+
+  /// No description provided for @weekDayInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: no workout'**
+  String weekDayInactive(String day);
+
+  /// No description provided for @weekSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{sessions, plural, =0{No workouts yet this week. Today is a good day to start.} =1{1 workout · {minutes} active min} other{{sessions} workouts · {minutes} active min}}'**
+  String weekSummary(int sessions, int minutes);
+
+  /// Progress stat: number of logged workout sessions
+  ///
+  /// In en, this message translates to:
+  /// **'Total sessions'**
+  String get totalSessions;
+
+  /// Profile: opens the licenses page (packages and bundled fonts)
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get openSourceLicenses;
+
+  /// Profile: label above the installed version, e.g. 1.0.0+1
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get appVersion;
+
+  /// Profile: heading of the app language setting
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// Language option that follows the device language
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// Explains System mode; language is the resolved language name in its own language, e.g. Español
+  ///
+  /// In en, this message translates to:
+  /// **'Device language ({language})'**
+  String languageSystemResolved(String language);
+
+  /// Screen reader label of the avatar button in screen headers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile'**
+  String get openProfile;
+
+  /// Splash status while the stored session is validated.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your session'**
+  String get checkingSession;
+
+  /// Splash version pill, e.g. v1.0.0+1.
+  ///
+  /// In en, this message translates to:
+  /// **'v{version}'**
+  String versionPill(String version);
+
+  /// Screen reader label of the splash version pill.
+  ///
+  /// In en, this message translates to:
+  /// **'App version {version}'**
+  String appVersionValue(String version);
+
+  /// Hydration status: share of the daily goal, e.g. 38% or 125% (already formatted for the locale).
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of daily goal'**
+  String waterGoalProgress(String percent);
 }
 
 class _AppLocalizationsDelegate
