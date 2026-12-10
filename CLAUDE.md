@@ -48,3 +48,10 @@
 - Auth endpoints must use the shared `authMiddleware()` — no inline JWT parsing
 - All list endpoints must support pagination
 - Error handling must propagate to the UI — never silently return empty results
+
+## Multi-agent workflow
+
+Claude Code also follows the FitMotiv guide and the multi-agent workflow (worktrees, task cards, independent QA, handoff):
+
+@agents/CLAUDE.md
+@agents/WORKFLOW.md
